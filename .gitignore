@@ -1,0 +1,19 @@
+__pycache__/
+*.py[cod]
+*.pyo
+.env
+google_tokens.json
+*.apk
+*.jpg
+*.jpeg
+*.png
+*.webp
+
+# Local/old snapshots with hardcoded development secrets
+06 toilet/travel15.py
+06 toilet/travel16.py
+06 toilet/toilet01.py
+06 toilet/toilet01.html
+06 toilet/check.py
+06 toilet/mainactivity_출시전.toilet
+임시저장/

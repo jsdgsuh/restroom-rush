@@ -1,0 +1,4971 @@
+<!doctype html>
+<html lang="ko" class="auth-locked">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>급똥SOS</title>
+
+    <!-- Noto Sans KR -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;800;900&display=swap"
+        rel="stylesheet">
+    <script
+        src="https://maps.googleapis.com/maps/api/js?key={{ google_maps_api_key|default('', true) }}&libraries=marker&language=ko&region=KR"></script>
+
+    <style>
+        :root {
+            --bg: #0f1115;
+            --panel: rgba(255, 255, 255, 0.08);
+            --text: rgba(255, 255, 255, 0.92);
+            --muted: rgba(255, 255, 255, 0.65);
+            --card-border: rgba(255, 255, 255, 0.10);
+            --soft-surface: rgba(255, 255, 255, 0.10);
+            --field-bg: rgba(0, 0, 0, 0.18);
+            --shadow: rgba(0, 0, 0, 0.25);
+            --axis-color: rgba(255, 255, 255, 0.25);
+            --radius: 18px;
+            --pad: clamp(12px, 2.4vw, 20px);
+            --maxw: 980px;
+            --ease-soft: cubic-bezier(0.22, 0.61, 0.36, 1);
+        }
+
+        html.light-mode {
+            --bg: #eef2f6;
+            --panel: rgba(255, 255, 255, 0.74);
+            --text: #172033;
+            --muted: #667085;
+            --card-border: rgba(75, 98, 130, 0.16);
+            --soft-surface: rgba(255, 255, 255, 0.82);
+            --field-bg: rgba(255, 255, 255, 0.90);
+            --shadow: rgba(32, 46, 70, 0.12);
+            --axis-color: rgba(43, 63, 92, 0.38);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            height: 100%;
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+            /* iOS/Safari 계열 메뉴 차단 */
+        }
+
+        /* ✅ 입력/편집 가능한 요소는 예외로 허용 */
+        input,
+        textarea,
+        [contenteditable="true"] {
+            -webkit-user-select: text;
+            user-select: text;
+            -webkit-touch-callout: default;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Noto Sans KR", system-ui, -apple-system, Segoe UI, Roboto, "Apple SD Gothic Neo", sans-serif;
+            background:
+                radial-gradient(1200px 700px at 30% 0%, rgba(96, 165, 250, 0.18), transparent 55%),
+                radial-gradient(900px 600px at 90% 10%, rgba(167, 139, 250, 0.16), transparent 55%),
+                var(--bg);
+            color: var(--text);
+        }
+
+        html.light-mode body {
+            background:
+                radial-gradient(1100px 680px at 18% 0%, rgba(82, 161, 255, 0.12), transparent 58%),
+                radial-gradient(900px 620px at 92% 8%, rgba(69, 211, 170, 0.10), transparent 58%),
+                linear-gradient(180deg, #f3f5f8 0%, var(--bg) 100%);
+        }
+
+        .app {
+            min-height: 100dvh;
+            padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+            display: flex;
+            justify-content: center;
+        }
+
+        .frame {
+            width: 100%;
+            max-width: var(--maxw);
+            min-height: 100dvh;
+            padding: var(--pad);
+            display: flex;
+        }
+
+        .layout {
+            min-height: 0;
+            width: 100%;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        header {
+            flex: 0 0 10%;
+            min-height: 64px;
+        }
+
+        main {
+            flex: 1 1 80%;
+            display: flex;
+            min-height: 0;
+        }
+
+        footer {
+            flex: 0 0 10%;
+            min-height: 64px;
+        }
+
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            box-shadow: 0 12px 30px var(--shadow);
+            padding: clamp(14px, 2.2vw, 22px);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        /* ✅ “해당 영역 꽉 채우고 싶을 때만” */
+        .card.fill {
+            height: 100%;
+        }
+
+        main .card {
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .header-card {
+            justify-content: flex-start;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: clamp(10px, 2.5vw, 16px);
+            min-width: 0;
+        }
+
+        .icon-wrap {
+            flex: 0 0 auto;
+            width: clamp(40px, 8vw, 52px);
+            height: clamp(40px, 8vw, 52px);
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(22px, 4.5vw, 28px);
+            line-height: 1;
+            cursor: pointer;
+            z-index: 2;
+            transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .icon-wrap:active {
+            transform: translateY(1px) scale(0.96);
+        }
+
+        html.light-mode .icon-wrap {
+            background: rgba(255, 255, 255, 0.88);
+            border-color: rgba(75, 98, 130, 0.18);
+            box-shadow: 0 10px 24px rgba(32, 46, 70, 0.10);
+        }
+
+        .title-wrap {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .app-title {
+            font-weight: 900;
+            font-size: clamp(20px, 3.6vw, 30px);
+            letter-spacing: -0.02em;
+            line-height: 1.1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .app-sub {
+            margin-top: 4px;
+            font-weight: 600;
+            font-size: clamp(12px, 2.2vw, 14px);
+            color: var(--muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .placeholder {
+            color: var(--muted);
+            font-weight: 600;
+            font-size: clamp(14px, 2.5vw, 16px);
+        }
+
+        @media (min-width: 720px) {
+            :root {
+                --radius: 22px;
+            }
+
+            .layout {
+                gap: 14px;
+            }
+        }
+
+        .by-ccd {
+            font: inherit;
+            font-weight: inherit;
+            letter-spacing: inherit;
+            white-space: nowrap;
+        }
+
+        .by-ccd .ch {
+            display: inline-block;
+            transition: color 1.8s ease-in-out;
+        }
+
+        .header-right {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+        }
+
+        button {
+            font-family: inherit;
+            border: none;
+            outline: none;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        button:active {
+            transform: translateY(2px) scale(0.96);
+        }
+
+        .btn-circle {
+            width: clamp(44px, 9vw, 52px);
+            height: clamp(44px, 9vw, 52px);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(12px, 2.2vw, 14px);
+            font-weight: 900;
+            color: #fff;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35), inset 0 -2px 4px rgba(0, 0, 0, 0.25);
+            transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+            white-space: nowrap;
+        }
+
+        .btn-circle:active {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35), inset 0 2px 6px rgba(0, 0, 0, 0.35);
+        }
+
+        .btn-login {
+            background: linear-gradient(135deg, #60a5fa 0%, #818cf8 40%, #a78bfa 100%);
+        }
+
+        @media (hover: hover) {
+            .btn-circle:hover {
+                filter: brightness(1.08);
+                transform: translateY(-1px);
+            }
+        }
+
+        .btn-icon {
+            font-size: clamp(20px, 4.6vw, 24px);
+            line-height: 1;
+            padding: 0;
+            color: #fff;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+        }
+
+        /* Modal */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 0, 0);
+            backdrop-filter: blur(0px);
+            -webkit-backdrop-filter: blur(0px);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.45s ease, background 0.45s ease, backdrop-filter 0.45s ease;
+            z-index: 9999;
+        }
+
+        .modal-backdrop.show {
+            opacity: 1;
+            pointer-events: auto;
+            background: rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+        }
+
+        .modal {
+            width: min(520px, calc(100% - 2*var(--pad)));
+            border-radius: calc(var(--radius) + 6px);
+            background:
+                radial-gradient(700px 420px at 20% 0%, rgba(96, 165, 250, 0.18), transparent 60%),
+                radial-gradient(600px 380px at 90% 10%, rgba(167, 139, 250, 0.16), transparent 60%),
+                rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 22px 60px rgba(0, 0, 0, 0.55);
+            overflow: hidden;
+            transform: translateY(28px) scale(0.96);
+            opacity: 0;
+            transition: transform 0.55s cubic-bezier(.22, .61, .36, 1), opacity 0.55s ease;
+            will-change: transform, opacity;
+        }
+
+        .modal-backdrop.show .modal {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 18px 18px 10px 18px;
+        }
+
+        .modal-header-left {
+            display: flex;
+            flex-direction: column;
+            /* ✅ 타이틀줄 + 서브문구줄 “세로로” */
+            gap: 6px;
+            min-width: 0;
+            /* ✅ 긴 문구 줄바꿈 가능하게 */
+        }
+
+        .modal-title {
+            font-weight: 900;
+            font-size: 20px;
+            letter-spacing: -0.02em;
+        }
+
+        .modal-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 0px;
+        }
+
+        .modal-sub {
+            margin-top: 4px;
+            color: var(--muted);
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        #signupModal .modal-title-wrap {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 4px;
+        }
+
+        #signupModal .modal-sub {
+            margin-top: 0;
+            line-height: 1.35;
+        }
+
+        .modal-title-sub {
+            margin-top: 6px;
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.65);
+            font-weight: 600;
+            line-height: 1.4;
+        }
+
+        .btn-ghost {
+            width: 38px;
+            height: 38px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: rgba(255, 255, 255, 0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 22px rgba(0, 0, 0, 0.25), inset 0 -2px 4px rgba(0, 0, 0, 0.25);
+            transition: transform .15s ease, filter .15s ease, box-shadow .15s ease;
+        }
+
+        .btn-ghost:active {
+            transform: translateY(2px) scale(0.96);
+            box-shadow: 0 5px 12px rgba(0, 0, 0, 0.25), inset 0 2px 6px rgba(0, 0, 0, 0.35);
+        }
+
+        .modal-body {
+            padding: 10px 18px 18px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .label {
+            font-weight: 800;
+            font-size: 13px;
+            margin-bottom: 8px;
+            color: rgba(255, 255, 255, 0.88);
+        }
+
+        .input {
+            width: 100%;
+            padding: 12px 12px;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: rgba(0, 0, 0, 0.18);
+            color: rgba(255, 255, 255, 0.92);
+            font-weight: 700;
+            font-size: 15px;
+            outline: none;
+            transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease;
+        }
+
+        .input::placeholder {
+            color: rgba(255, 255, 255, 0.45);
+            font-weight: 700;
+        }
+
+        .input:focus {
+            border-color: rgba(96, 165, 250, 0.65);
+            box-shadow: 0 0 0 4px rgba(96, 165, 250, 0.18);
+        }
+
+        html.light-mode .input {
+            background: var(--field-bg);
+            border-color: rgba(75, 98, 130, 0.18);
+            color: var(--text);
+        }
+
+        html.light-mode .input::placeholder {
+            color: rgba(75, 98, 130, 0.48);
+        }
+
+        html.light-mode .modal,
+        html.light-mode .toilet-card,
+        html.light-mode .detail-memo,
+        html.light-mode .radar-mini,
+        html.light-mode .icon-btn {
+            background: var(--soft-surface);
+            border-color: var(--card-border);
+            color: var(--text);
+            box-shadow: 0 12px 30px var(--shadow);
+        }
+
+        html.light-mode .btn-ghost,
+        html.light-mode .btn-soft {
+            background: rgba(255, 255, 255, 0.84);
+            border-color: rgba(75, 98, 130, 0.16);
+            color: var(--text);
+        }
+
+        .hint {
+            margin-top: 7px;
+            color: rgba(255, 255, 255, 0.55);
+            font-weight: 600;
+            font-size: 12px;
+        }
+
+        .error {
+            margin-top: 4px;
+            padding: 10px 12px;
+            border-radius: 14px;
+            border: 1px solid rgba(251, 113, 133, 0.35);
+            background: rgba(251, 113, 133, 0.12);
+            color: rgba(255, 255, 255, 0.92);
+            font-weight: 700;
+            font-size: 13px;
+        }
+
+        .modal-footer {
+            padding: 14px 18px 18px 18px;
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        #logoutModal .modal {
+            width: min(380px, calc(100% - 2*var(--pad)));
+        }
+
+        .settings-list {
+            gap: 10px;
+            padding-top: 8px;
+        }
+
+        .settings-item {
+            width: 100%;
+            min-height: 52px;
+            padding: 0 14px;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            font-weight: 900;
+            font-size: 14px;
+            cursor: pointer;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+            transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+        }
+
+        .settings-item:active {
+            transform: translateY(1px) scale(0.99);
+        }
+
+        .settings-item strong {
+            flex: 0 0 auto;
+            color: #93c5fd;
+            font-size: 12px;
+        }
+
+        .settings-select {
+            flex: 0 0 auto;
+            min-width: 118px;
+            min-height: 34px;
+            padding: 0 10px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: rgba(20, 28, 40, 0.72);
+            color: var(--text);
+            font-size: 12px;
+            font-weight: 900;
+            outline: none;
+        }
+
+        html.light-mode .settings-select {
+            background: rgba(255, 255, 255, 0.88);
+            border-color: rgba(75, 98, 130, 0.18);
+            color: var(--text);
+        }
+
+        .settings-item.danger strong {
+            color: #fca5a5;
+        }
+
+        html.light-mode .settings-item {
+            background: rgba(255, 255, 255, 0.82);
+            border-color: rgba(75, 98, 130, 0.16);
+        }
+
+        .settings-status {
+            min-height: 18px;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 700;
+            line-height: 1.35;
+            text-align: center;
+        }
+
+        .btn-pill {
+            border-radius: 999px;
+            padding: 12px 14px;
+            font-weight: 900;
+            font-size: 14px;
+            color: #fff;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35), inset 0 -2px 4px rgba(0, 0, 0, 0.25);
+            transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+        }
+
+        .btn-pill:active {
+            transform: translateY(2px) scale(0.97);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35), inset 0 2px 6px rgba(0, 0, 0, 0.35);
+        }
+
+        .btn-soft {
+            background: rgba(255, 255, 255, 0.10);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: rgba(255, 255, 255, 0.88);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #60a5fa 0%, #818cf8 40%, #a78bfa 100%);
+        }
+
+        @media (max-width: 380px) {
+            .modal-footer {
+                flex-direction: column;
+            }
+
+            .btn-pill {
+                width: 100%;
+            }
+        }
+
+        .toilet-card {
+            background: rgba(255, 255, 255, 0.10);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 16px;
+            padding: 14px;
+            margin-bottom: 12px;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+            cursor: pointer;
+            transition: transform .15s ease, box-shadow .15s ease;
+        }
+
+        .toilet-card:active {
+            transform: translateY(2px) scale(0.98);
+        }
+
+        .toilet-card-header {
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .toilet-badge {
+            font-size: 12px;
+            font-weight: 800;
+            padding: 4px 8px;
+            border-radius: 999px;
+        }
+
+        .badge-public {
+            background: #60a5fa;
+        }
+
+        .badge-station {
+            background: #34d399;
+        }
+
+        .badge-user {
+            background: #a78bfa;
+        }
+
+        .toilet-name {
+            font-size: 17px;
+            font-weight: 900;
+            margin-top: 6px;
+        }
+
+        .toilet-meta {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .open-yes {
+            color: #34d399;
+        }
+
+        .open-no {
+            color: #fb7185;
+        }
+
+        .open-unknown {
+            color: #fbbf24;
+        }
+
+        .detail-section {
+            margin-bottom: 14px;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .detail-label {
+            font-size: 13px;
+            font-weight: 800;
+            margin-bottom: 6px;
+        }
+
+        .detail-memo {
+            font-size: 14px;
+            line-height: 1.4;
+            background: rgba(255, 255, 255, 0.08);
+            padding: 10px;
+            border-radius: 12px;
+        }
+
+        .detail-user {
+            text-align: center;
+            font-size: 13px;
+            font-weight: 700;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        /* ✅ Radar (중간영역 전체 무한 동심원 배경) */
+        .radar-wrap {
+            height: 100%;
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+            justify-content: flex-start;
+            align-items: center;
+            min-height: 360px;
+        }
+
+        /* 배경은 화면보다 크게 깔아서 "큰 원 일부만 보이는" 효과 */
+        .radar-bg {
+            position: absolute;
+            inset: -60%;
+            pointer-events: none;
+            opacity: 1;
+            --radar-ring-gap: 70px;
+            --radar-ring-gap-large: 140px;
+
+            /* ✅ 동심원 무한 반복은 repeating-radial-gradient가 정답 */
+            background:
+                repeating-radial-gradient(circle at 50% 50%,
+                    rgba(255, 255, 255, 0.10) 0px,
+                    rgba(255, 255, 255, 0.10) 1px,
+                    transparent 1px,
+                    transparent var(--radar-ring-gap)),
+                repeating-radial-gradient(circle at 50% 50%,
+                    rgba(255, 255, 255, 0.07) 0px,
+                    rgba(255, 255, 255, 0.07) 1px,
+                    transparent 1px,
+                    transparent var(--radar-ring-gap-large)),
+                radial-gradient(700px 420px at 20% 0%, rgba(96, 165, 250, 0.10), transparent 60%),
+                radial-gradient(600px 380px at 90% 10%, rgba(167, 139, 250, 0.08), transparent 60%);
+        }
+
+        html.light-mode .radar-bg {
+            background:
+                repeating-radial-gradient(circle at 50% 50%,
+                    rgba(43, 63, 92, 0.17) 0px,
+                    rgba(43, 63, 92, 0.17) 1px,
+                    transparent 1px,
+                    transparent var(--radar-ring-gap)),
+                repeating-radial-gradient(circle at 50% 50%,
+                    rgba(43, 63, 92, 0.11) 0px,
+                    rgba(43, 63, 92, 0.11) 1px,
+                    transparent 1px,
+                    transparent var(--radar-ring-gap-large)),
+                radial-gradient(700px 420px at 20% 0%, rgba(82, 161, 255, 0.08), transparent 60%),
+                radial-gradient(600px 380px at 90% 10%, rgba(69, 211, 170, 0.06), transparent 60%);
+        }
+
+        /* ✅ 마커 레이어는 stage 전체를 덮도록 */
+        .radar-center {
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+        }
+
+        .radar-bg {
+            background:
+                radial-gradient(700px 420px at 20% 0%, rgba(96, 165, 250, 0.10), transparent 60%),
+                radial-gradient(600px 380px at 90% 10%, rgba(167, 139, 250, 0.08), transparent 60%) !important;
+        }
+
+        html.light-mode .radar-bg {
+            background:
+                radial-gradient(700px 420px at 20% 0%, rgba(82, 161, 255, 0.08), transparent 60%),
+                radial-gradient(600px 380px at 90% 10%, rgba(69, 211, 170, 0.06), transparent 60%) !important;
+        }
+
+        .radar-distance-ring {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: var(--ring-size);
+            height: var(--ring-size);
+            border-radius: 50%;
+            border: 1px solid var(--axis-color);
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.82;
+        }
+
+        .radar-distance-ring .ring-label {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            padding: 2px 6px;
+            border-radius: 999px;
+            background: rgba(17, 24, 39, 0.55);
+            color: rgba(255, 255, 255, 0.72);
+            font-size: 10px;
+            font-weight: 800;
+            line-height: 1.2;
+            white-space: nowrap;
+        }
+
+        html.light-mode .radar-distance-ring .ring-label {
+            background: rgba(255, 255, 255, 0.72);
+            color: rgba(43, 63, 92, 0.76);
+        }
+
+        /* 중앙 "나" */
+        .me {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(96, 165, 250, 0.35);
+            border: 1px solid rgba(96, 165, 250, 0.6);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+            z-index: 3;
+        }
+
+        /* 레이더 마커 */
+        .radar-marker {
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
+            cursor: pointer;
+
+            /* JS에서 left/top을 calc(50% + xpx)로 넣어줄 거라 transform 불필요 */
+        }
+
+        /* 타입별 색 */
+        .radar-marker[data-type="public"] {
+            background: rgba(96, 165, 250, 0.9);
+        }
+
+        .radar-marker[data-type="station"] {
+            background: rgba(52, 211, 153, 0.9);
+        }
+
+        .radar-marker[data-type="user"] {
+            background: rgba(167, 139, 250, 0.9);
+        }
+
+        /* ✅ 레이더 스윕(부채꼴 빛) */
+        .radar-sweep {
+            position: absolute;
+            inset: -60%;
+            /* 화면보다 크게 깔아서 일부만 보여도 자연스럽게 */
+            pointer-events: none;
+            z-index: 1;
+            transform-origin: 50% 50%;
+            /* bg 위, 마커 아래 */
+            transform-origin: 50% 50%;
+            opacity: 0.9;
+            mix-blend-mode: screen;
+            /* 어두운 배경 위에서 '빛'처럼 보이게 */
+
+            /* 부채꼴: conic-gradient로 만든다 */
+            background: conic-gradient(from 0deg at 50% 50%,
+                    rgba(255, 255, 255, 0.00) 0deg,
+                    rgba(255, 255, 255, 0.00) 290deg,
+                    rgba(255, 255, 255, 0.14) 305deg,
+                    rgba(255, 255, 255, 0.30) 325deg,
+                    rgba(255, 255, 255, 0.12) 350deg,
+                    rgba(255, 255, 255, 0.04) 295deg,
+                    rgba(255, 255, 255, 0.14) 305deg,
+                    rgba(255, 255, 255, 0.00) 360deg);
+
+
+            /* 가장자리 자연스럽게 */
+            filter: blur(0.6px);
+            -webkit-filter: blur(0.6px);
+
+            animation: radar-sweep-spin 6s linear infinite;
+        }
+
+        /* ✅ 레이더 캔버스(정사각) */
+        .radar-stage {
+            width: 100%;
+            max-width: none;
+            flex: 1 1 auto;
+            min-height: 0;
+            position: relative;
+            overflow: hidden;
+            touch-action: none;
+        }
+
+        .toilet-list {
+            width: 100%;
+            max-width: 520px;
+            margin-top: 14px;
+        }
+
+        /* ===== 목록/레이더 전환: display:none 쓰지 말고 transition으로 ===== */
+
+        /* 레이더(기본 보임) */
+        /* 레이더 (기본 보임) */
+        .radar-stage {
+            opacity: 1;
+            transform: translateY(0);
+            max-height: 1200px;
+            transition:
+                opacity 1.2s var(--ease-soft),
+                transform 0.9s var(--ease-soft),
+                max-height 1.0s var(--ease-soft);
+            pointer-events: auto;
+        }
+
+        /* 목록 (기본 숨김) */
+        .toilet-list {
+            opacity: 0;
+            /* 완전 투명 */
+            transform: translateY(28px);
+            /* 더 아래에서 시작 */
+            max-height: 0;
+            overflow: hidden;
+            transition:
+                opacity 1.2s var(--ease-soft),
+                transform 0.9s var(--ease-soft),
+                max-height 1.0s var(--ease-soft);
+            pointer-events: none;
+        }
+
+        /* ===== 목록 모드(view-list) ===== */
+
+        /* 레이더가 사라질 때 */
+        .view-list .radar-stage {
+            opacity: 0;
+            /* 완전 페이드아웃 */
+            transform: translateY(-22px);
+            /* 위로 더 밀어줌 */
+            max-height: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        /* 목록이 나타날 때 */
+        .view-list .toilet-list {
+            opacity: 1;
+            /* 완전 불투명 */
+            transform: translateY(0);
+            max-height: 1200px;
+            pointer-events: auto;
+        }
+
+
+        /* 회전 */
+        @keyframes radar-sweep-spin {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* ✅ 카드/마커 하이라이트 */
+        .toilet-card.is-active {
+            border-color: rgba(96, 165, 250, 0.55);
+            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.35), 0 0 0 4px rgba(96, 165, 250, 0.18);
+        }
+
+        .radar-marker.is-active {
+            transform: scale(1.25);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.45), 0 0 0 4px rgba(96, 165, 250, 0.22);
+            border-color: rgba(255, 255, 255, 0.55);
+        }
+
+        /* ✅ 마커 위 미니 카드 (깜빡임 방지: transform 안 씀) */
+        .radar-mini {
+            position: absolute;
+            left: 50%;
+            bottom: calc(100% + 12px);
+            /* ✅ 마커 위로 띄우기 */
+            transform: translateX(-50%);
+            /* ✅ X축만 이동 (안정적) */
+            pointer-events: none;
+
+            padding: 8px 10px;
+            border-radius: 12px;
+            background: rgba(20, 28, 40, 0.78);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow: 0 12px 26px rgba(0, 0, 0, 0.35);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+
+            min-width: 150px;
+            max-width: 220px;
+            color: #fff;
+
+            opacity: 0;
+            transition: opacity .15s ease;
+            /* ✅ transform transition 제거 */
+            will-change: opacity;
+        }
+
+
+        /* 위쪽 작은 꼬리 */
+        .radar-mini::after {
+            content: "";
+            position: absolute;
+            left: 50%;
+            bottom: -7px;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 7px solid transparent;
+            border-right: 7px solid transparent;
+            border-top: 7px solid rgba(20, 28, 40, 0.78);
+            filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.25));
+        }
+
+        .radar-mini .title {
+            font-weight: 800;
+            font-size: 13px;
+            line-height: 1.2;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .radar-mini .meta {
+            margin-top: 4px;
+            font-size: 12px;
+            opacity: .9;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .radar-mini .pill {
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            opacity: .95;
+        }
+
+        /* ✅ 마커 선택되면 미니 카드가 보이게 */
+        .radar-marker.is-active .radar-mini {
+            opacity: 1;
+        }
+
+        /* (선택) hover 시도 보이게 - 데스크탑용 */
+        @media (hover: hover) and (pointer: fine) {
+            .radar-marker:hover .radar-mini {
+                opacity: 1;
+            }
+        }
+
+        .icon-btn {
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: rgba(20, 28, 40, 0.55);
+            color: #fff;
+            padding: 10px 14px;
+            border-radius: 999px;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+            backdrop-filter: blur(10px);
+            cursor: pointer;
+        }
+
+        /* =========================
+   🚨 가장 가까운 화장실 강조
+========================= */
+
+        /* 빨간 마커 */
+        /* 🚨 가장 가까운 화장실 마커 (본체는 고정) */
+        .radar-marker.nearest {
+            background: #ef4444;
+            border-color: rgba(255, 255, 255, 0.9);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+            z-index: 5;
+        }
+
+        /* 🔴 펄스 링 (가짜 레이어) */
+        .radar-marker.nearest::after {
+            content: "";
+            position: absolute;
+            inset: -8px;
+            /* 마커보다 살짝 큼 */
+            border-radius: 50%;
+            background: rgba(239, 68, 68, 0.35);
+            animation: pulse-ring 1.4s ease-in-out infinite;
+            pointer-events: none;
+            z-index: -1;
+            /* 마커 뒤 */
+        }
+
+        /* 펄스 링 애니메이션 */
+        @keyframes pulse-ring {
+            0% {
+                transform: scale(0.9);
+                opacity: 0.9;
+            }
+
+            70% {
+                transform: scale(1.6);
+                opacity: 0;
+            }
+
+            100% {
+                transform: scale(1.6);
+                opacity: 0;
+            }
+        }
+
+        /* 가장 가까운 마커는 미니카드 항상 표시 */
+        .radar-marker.nearest .radar-mini {
+            opacity: 1;
+        }
+
+        /* ✅ 전체는 고정, 스크롤은 내부에서만 */
+        html,
+        body {
+            height: 100%;
+        }
+
+        body {
+            overflow: hidden;
+            /* ✅ 전체(문서) 스크롤 금지 */
+        }
+
+        /* app/frame/layout을 100dvh로 고정 */
+        .app {
+            height: 100dvh;
+            /* min-height 말고 height로 고정 */
+        }
+
+        .frame {
+            height: 100%;
+        }
+
+        .layout {
+            height: 100%;
+            min-height: 0;
+            /* flex 자식 스크롤을 위해 필수 */
+        }
+
+        /* header/main/footer: 높이 고정 느낌 유지 */
+        header,
+        footer {
+            flex: 0 0 auto;
+            /* ✅ 10% 대신 "내용+min-height" 기반으로 안정 */
+        }
+
+        /* main은 남는 공간 전부 */
+        main {
+            flex: 1 1 auto;
+            min-height: 0;
+            /* ✅ 내부 스크롤을 위해 필수 */
+        }
+
+        /* 중간 카드가 main 높이를 꽉 차지 + 내부만 관리 */
+        #mainCard {
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow: hidden;
+            /* 레이더/리스트 모두 카드 밖으로는 안 나가게 */
+        }
+
+        /* ✅ 리스트가 '스크롤 컨테이너'가 되게 */
+        #toiletList {
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow: auto;
+            -webkit-overflow-scrolling: touch;
+            width: 100%;
+            max-width: 520px;
+            margin-top: 14px;
+            padding-right: 2px;
+            /* 스크롤바 공간 살짝 */
+        }
+
+        /* 레이더도 카드 안에서 꽉 차게 */
+        .radar-stage {
+            flex: 1 1 auto;
+            min-height: 0;
+        }
+
+        .radar-stage > .radar-axis {
+            display: none;
+        }
+
+        .radar-axis {
+            --axis-line-length: 100%;
+        }
+
+        /* =========================
+   🧭 Radar Compass (N/E/S/W)
+========================= */
+        .radar-compass {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+            /* bg/sweep 위, 마커 아래(마커는 2지만 nearest after 등 고려해 위로) */
+            opacity: 0.55;
+            font-weight: 900;
+            letter-spacing: 0.12em;
+            color: rgba(255, 255, 255, 0.55);
+            text-shadow: 0 1px 10px rgba(0, 0, 0, 0.45);
+            transform-origin: 50% 50%;
+            transition: transform 0.12s linear;
+        }
+
+        .radar-compass {
+            inset: auto;
+            left: 50%;
+            top: 50%;
+            width: var(--radar-compass-size, 100%);
+            height: var(--radar-compass-size, 100%);
+            transform: translate(-50%, -50%) rotate(var(--radar-heading-rotation, 0deg));
+        }
+
+        .radar-compass span {
+            position: absolute;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 30px;
+            height: 30px;
+            font-size: 12px;
+            padding: 0;
+            border-radius: 999px;
+            background: rgba(0, 0, 0, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.10);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+        }
+
+        /* 위치 */
+        .radar-compass .n {
+            top: 6px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #ef4444;
+            font-weight: 900;
+        }
+
+        .radar-compass .s {
+            bottom: 6px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #60a5fa;
+        }
+
+        .radar-compass .e {
+            right: 6px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .radar-compass .w {
+            left: 6px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        /* 더 은은하게(원하면 조절) */
+        @media (max-width: 420px) {
+            .radar-compass span {
+                font-size: 11px;
+                width: 28px;
+                height: 28px;
+                padding: 0;
+            }
+        }
+
+        /* =========================
+   🧭 Radar Axis (십자 축)
+========================= */
+        .radar-axis {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+            /* bg 위, sweep와 마커 아래 */
+        }
+
+        /* 세로 축 (북–남) */
+        .radar-axis::before {
+            content: "";
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 1px;
+            height: var(--axis-line-length);
+            transform: translate(-50%, -50%);
+            background: linear-gradient(to bottom,
+                    rgba(255, 255, 255, 0),
+                    var(--axis-color),
+                    rgba(255, 255, 255, 0),
+                    var(--axis-color),
+                    rgba(255, 255, 255, 0));
+        }
+
+        /* 가로 축 (서–동) */
+        .radar-axis::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            height: 1px;
+            width: var(--axis-line-length);
+            transform: translate(-50%, -50%);
+            background: linear-gradient(to right,
+                    rgba(255, 255, 255, 0),
+                    var(--axis-color),
+                    rgba(255, 255, 255, 0),
+                    var(--axis-color),
+                    rgba(255, 255, 255, 0));
+        }
+
+        /* =========================
+   🧾 Modal Title Row
+========================= */
+        .modal-title-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+            margin-top: 8px;
+        }
+
+        .modal-title-row .modal-title {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* 주소 + 바로가기 아이콘 */
+        .addr-link {
+            margin-left: auto;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            max-width: 70%;
+            width: fit-content;
+            /* ✅ 클릭 영역이 내용만큼만 */
+            pointer-events: auto;
+            /* ✅ 클릭 허용 */
+        }
+
+        .addr-text {
+            color: #93c5fd;
+            /* 살짝 밝은 블루 */
+            font-weight: 700;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+            text-decoration-thickness: 1px;
+            cursor: pointer;
+            transition: color .15s ease, text-decoration-color .15s ease;
+        }
+
+        /* 데스크탑 hover */
+        @media (hover: hover) {
+            .addr-text:hover {
+                color: #bfdbfe;
+                /* hover 시 조금 더 밝게 */
+                text-decoration-color: #bfdbfe;
+            }
+        }
+
+        /* 모바일 터치 피드백 */
+        .addr-text:active {
+            color: #60a5fa;
+        }
+
+        .footer-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .addr-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+            /* 말줄임 위해 */
+        }
+
+        .addr-text {
+            font-size: 14px;
+            opacity: .95;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 70vw;
+            /* 필요시 조절 */
+        }
+
+        .addr-ico {
+            display: inline-block;
+            animation: ccdBlink 1.2s infinite;
+        }
+
+        @keyframes ccdBlink {
+
+            0%,
+            100% {
+                opacity: .25;
+                transform: translateY(0);
+            }
+
+            50% {
+                opacity: 1;
+                transform: translateY(-1px);
+            }
+        }
+
+        /* 🔹 지도 모달만 크게 */
+        .map-modal-body {
+            height: 70vh;
+        }
+
+        /* iframe 스타일도 지도 전용으로 */
+        .map-modal-body #mapFrame {
+            border: 0;
+            border-radius: 12px;
+        }
+
+        .toilet-badge.badge-my {
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            color: #fff;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* =========================
+   🔔 Toast (Naver/Kakao style)
+========================= */
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: calc(env(safe-area-inset-bottom) + 20px);
+            transform: translateX(-50%) translateY(20px);
+            padding: 12px 18px;
+            border-radius: 999px;
+
+            background: rgba(20, 20, 20, 0.92);
+            color: #fff;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+
+            opacity: 0;
+            transition:
+                opacity .25s ease,
+                transform .25s ease;
+
+            z-index: 10000;
+            pointer-events: none;
+            /* 클릭 방해 X */
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .toast.hidden {
+            display: none;
+        }
+
+        /* =========================
+   👤 User Action Row
+========================= */
+        .detail-user-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .detail-user-left {
+            font-size: 13px;
+            font-weight: 700;
+            color: rgba(255, 255, 255, 0.75);
+        }
+
+        .detail-user-actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        .user-action-btn {
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            background: rgba(20, 28, 40, 0.55);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 6px 10px;
+            border-radius: 999px;
+            cursor: pointer;
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+        }
+
+        .user-action-btn:active {
+            transform: translateY(1px) scale(0.96);
+        }
+
+        .user-action-btn.edit {
+            color: #93c5fd;
+        }
+
+        .user-action-btn.delete {
+            color: #fca5a5;
+        }
+
+        /* =========================
+   ✅ Confirm Popup (match style)
+========================= */
+        .confirm-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.46);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10002;
+            /* 모달(10000)보다 위 */
+        }
+
+        .confirm-card {
+            width: min(340px, 90vw);
+            border-radius: 18px;
+            padding: 16px;
+            background: rgba(18, 18, 18, 0.92);
+            color: #fff;
+            box-shadow: 0 18px 60px rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+
+            transform: translateY(8px);
+            opacity: 0;
+            transition: opacity .18s ease, transform .18s ease;
+        }
+
+        .confirm-overlay.show .confirm-card {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .confirm-title {
+            font-size: 16px;
+            font-weight: 900;
+            letter-spacing: -0.02em;
+        }
+
+        .confirm-sub {
+            margin-top: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            color: rgba(255, 255, 255, 0.72);
+            line-height: 1.35;
+        }
+
+        .confirm-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 14px;
+        }
+
+        .confirm-btn {
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: rgba(24, 35, 55, 0.55);
+            color: #fff;
+            font-size: 13px;
+            font-weight: 900;
+            padding: 10px 14px;
+            border-radius: 999px;
+            cursor: pointer;
+        }
+
+        .confirm-btn:active {
+            transform: translateY(1px) scale(0.98);
+        }
+
+        .confirm-btn.danger {
+            background: rgba(239, 68, 68, 0.92);
+            border-color: rgba(255, 255, 255, 0.12);
+        }
+
+        /* 서울 메모 UI */
+        .ext-memo-row {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+        }
+
+        .ext-memo-input {
+            flex: 1;
+            min-height: 44px;
+            padding: 10px 12px;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: rgba(20, 28, 40, 0.45);
+            color: #fff;
+            font-weight: 700;
+            outline: none;
+        }
+
+        .ext-memo-input::placeholder {
+            color: rgba(255, 255, 255, 0.45);
+        }
+
+        .ext-memo-btn {
+            white-space: nowrap;
+            padding: 10px 14px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: rgba(24, 35, 55, 0.55);
+            color: #fff;
+            font-weight: 900;
+            cursor: pointer;
+        }
+
+        .ext-memo-btn:active {
+            transform: translateY(1px) scale(0.98);
+        }
+
+        .ext-memo-meta {
+            margin-top: 8px;
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.6);
+            font-weight: 700;
+        }
+
+        /* ✅ 하단 패널 공통 */
+        .bottom-panel {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity 0.45s ease, transform 0.45s ease;
+            pointer-events: none;
+        }
+
+        .bottom-panel.show {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        .bottom-panel.hidden {
+            display: none;
+        }
+
+        .login-gate {
+            width: 100%;
+            height: 100%;
+            min-height: 0;
+            display: none;
+            flex: 1 1 auto;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .login-gate-inner {
+            width: min(100%, 360px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            padding: 18px;
+        }
+
+        .login-gate-title {
+            font-size: clamp(20px, 4vw, 26px);
+            font-weight: 900;
+            color: var(--text);
+        }
+
+        .login-gate-sub {
+            font-size: 14px;
+            line-height: 1.45;
+            font-weight: 700;
+            color: var(--muted);
+        }
+
+        #loginGateBtn {
+            width: min(100%, 300px);
+            min-height: 52px;
+            margin-top: 14px;
+            border-radius: 14px;
+            font-size: 15px;
+            box-shadow: 0 12px 24px rgba(37, 99, 235, 0.22);
+        }
+
+        .auth-locked #mainCard,
+        .auth-locked footer {
+            display: none;
+        }
+
+        .auth-locked .login-gate {
+            display: flex;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app">
+        <div class="frame">
+            <div class="layout">
+
+                <header>
+                    <div class="card header-card fill">
+                        <div class="header-left">
+                            <div id="themeToggle" class="icon-wrap" role="button" tabindex="0" aria-label="화면 밝기 전환" data-i18n-aria-label="themeToggleAria">🚽</div>
+                            <div class="title-wrap">
+                                <div class="app-title" data-i18n-brand>급똥 SOS</div>
+                                <div class="app-sub">
+                                    <span id="appSlogan" data-i18n="appSlogan">급할수록 침착하자</span><span id="byCcd" class="by-ccd"> by CCD Channel</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="header-right">
+                            <button id="loginBtn" class="btn-circle btn-login btn-icon" aria-label="시작하기" data-i18n-aria-label="startAria">😅</button>
+                        </div>
+                    </div>
+                </header>
+
+                <main>
+                    <div id="loginGate" class="card login-gate">
+                        <div class="login-gate-inner">
+                            <div class="login-gate-title" data-i18n="loginGateTitle">로그인하고 급똥 SOS를 바로 시작해 보세요!</div>
+                            <div class="login-gate-sub" data-i18n="loginGateSub">전화번호와 이름만 입력하면 바로 로그인할 수 있어요</div>
+                            <button id="loginGateBtn" class="btn-primary" type="button" data-i18n="loginGateBtn">로그인하고 시작하기</button>
+                        </div>
+                    </div>
+
+                    <div id="mainCard" class="card radar-wrap">
+
+                        <div class="radar-stage">
+                            <div class="radar-bg"></div>
+                            <div class="radar-sweep"></div>
+                            <div class="radar-compass" aria-hidden="true">
+                                <div class="radar-axis"></div>
+                                <span class="n">N</span>
+                                <span class="e">E</span>
+                                <span class="s">S</span>
+                                <span class="w">W</span>
+                            </div>
+                            <div id="radarCenter" class="radar-center">
+                                <div class="me" data-i18n="me">나</div>
+                            </div>
+                        </div>
+
+                        <div id="toiletList" class="toilet-list"></div>
+                    </div>
+                </main>
+
+
+
+                <footer>
+                    <div class="card fill footer-bar">
+                        <div id="addrWrap" class="addr-wrap">
+                            <span class="addr-ico" aria-hidden="true">📍</span>
+                            <div id="addrText" class="addr-text">주소 확인 중…</div>
+                        </div>
+                        <button id="viewToggle" class="icon-btn" data-i18n="list">목록</button>
+                    </div>
+                </footer>
+
+
+                <!-- SIGNUP MODAL -->
+                <div id="signupModal" class="modal-backdrop" aria-hidden="true">
+                    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="signupTitle">
+                        <div class="modal-header">
+                            <div class="modal-title-wrap">
+                                <div id="signupTitle" class="modal-title" data-i18n="signupTitle">급똥 SOS 시작하기</div>
+                                <div class="modal-sub" data-i18n="signupSub">전화번호만 입력하면 바로 사용할 수 있어요 🚽</div>
+                            </div>
+                            <button id="closeSignup" class="btn-ghost" aria-label="닫기" data-i18n-aria-label="close">✕</button>
+                        </div>
+
+                        <div class="modal-body">
+                            <label class="field">
+                                <div class="label" data-i18n="phoneNumber">전화번호</div>
+                                <input id="signupPhone" class="input" inputmode="numeric" autocomplete="tel"
+                                    placeholder="01012345678" maxlength="11" />
+                                <div class="hint" data-i18n="phoneHint">숫자만 입력 (하이픈 없이)</div>
+                            </label>
+
+                            <label class="field">
+                                <div class="label" data-i18n="name">이름</div>
+                                <input id="signupName" class="input" autocomplete="name" placeholder="홍길동" data-i18n-placeholder="namePlaceholder"
+                                    maxlength="20" />
+                            </label>
+
+                            <div id="signupError" class="error" style="display:none;"></div>
+                        </div>
+
+                        <div class="modal-footer">
+                            <button id="cancelSignup" class="btn-pill btn-soft" data-i18n="cancel">취소</button>
+                            <button id="submitSignup" class="btn-pill btn-primary" data-i18n="start">시작하기</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SETTINGS MODAL -->
+                <div id="logoutModal" class="modal-backdrop" aria-hidden="true">
+                    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="logoutTitle">
+                        <div class="modal-header">
+                            <div class="modal-title-wrap">
+                                <div id="logoutTitle" class="modal-title" data-i18n="settingsTitle">급똥 SOS 설정</div>
+                            </div>
+                            <button id="closeLogout" class="btn-ghost" aria-label="닫기" data-i18n-aria-label="close">✕</button>
+                        </div>
+
+                        <div class="modal-body settings-list">
+                            <button id="settingsThemeToggle" class="settings-item" type="button">
+                                <span data-i18n="themeMode">라이트모드 / 다크모드</span>
+                                <strong id="settingsThemeState">전환</strong>
+                            </button>
+                            <label class="settings-item" for="settingsLanguageSelect">
+                                <span data-i18n="languageSettings">언어 설정</span>
+                                <select id="settingsLanguageSelect" class="settings-select">
+                                    <option value="ko">한국어</option>
+                                    <option value="en">English</option>
+                                    <option value="ja">日本語</option>
+                                    <option value="zh">中文</option>
+                                    <option value="th">ภาษาไทย</option>
+                                    <option value="vi">Tiếng Việt</option>
+                                    <option value="ru">Русский</option>
+                                </select>
+                            </label>
+                            <button id="syncToiletsBtn" class="settings-item" type="button">
+                                <span data-i18n="toiletInfoUpdate">화장실 정보 업데이트</span>
+                                <strong data-i18n="run">실행</strong>
+                            </button>
+                            <button id="confirmLogout" class="settings-item danger" type="button">
+                                <span data-i18n="logout">로그아웃</span>
+                                <strong data-i18n="confirm">확인</strong>
+                            </button>
+                            <div id="settingsSyncStatus" class="settings-status"></div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div id="toiletDetailModal" class="modal-backdrop">
+            <div class="modal">
+
+                <div class="modal-header">
+                    <div>
+                        <div class="modal-title">역삼역 공중화장실</div>
+                        <span class="toilet-badge badge-public">공공</span>
+                    </div>
+                    <button class="btn-ghost" onclick="closeToiletModal()">✕</button>
+                </div>
+
+                <div class="modal-body">
+
+                    <div class="detail-section">
+                        <div class="detail-row">
+                            <span>🚦 상태</span>
+                            <strong class="open-yes">이용 가능 (24시간)</strong>
+                        </div>
+                    </div>
+
+                    <div class="detail-section">
+                        <div class="detail-row">
+                            <span>📍 거리</span>
+                            <strong>120m</strong>
+                        </div>
+                        <div class="detail-row">
+                            <span>🏢 위치</span>
+                            <strong>실내</strong>
+                        </div>
+                    </div>
+
+                    <div class="detail-section">
+                        <div class="detail-row">
+                            <span>🚻 남녀 구분</span>
+                            <strong>남/여 분리</strong>
+                        </div>
+                        <div class="detail-row">
+                            <span>♿ 장애인 화장실</span>
+                            <strong>있음</strong>
+                        </div>
+                    </div>
+
+                    <div class="detail-section">
+                        <div class="detail-label">📝 메모</div>
+                        <div class="detail-memo">
+                            역 2번 출구 옆, 밤에도 열려있음
+                        </div>
+                    </div>
+
+                    <div class="detail-section detail-user">
+                        <span>⭐ 홍길동 님이 등록</span>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- 지도 모달 -->
+        <div id="mapModal" class="modal-backdrop hidden">
+            <div class="modal map-modal">
+
+                <div class="modal-header">
+                    <div class="modal-header-left">
+                        <div class="modal-title-wrap">
+                            <div class="modal-title">현재 위치</div>
+                            <span class="toilet-badge badge-my" data-i18n="myLocation">내 위치</span>
+                        </div>
+
+                        <div class="modal-title-sub">
+                            <span data-i18n="mapModalSub">위치를 직접 선택해 화장실을 등록할 수 있어요</span>
+                        </div>
+                    </div>
+
+                    <button class="btn-ghost" onclick="closeMapModal()">✕</button>
+                </div>
+
+
+
+
+
+                <div class="modal-body map-modal-body">
+                    <div id="mapCanvas" style="width:100%; height:100%; border-radius:12px;"></div>
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn-pill btn-soft" onclick="closeMapModal()" data-i18n="cancel">취소</button>
+                    <button class="btn-pill btn-primary" onclick="confirmPickedLocation()" data-i18n="selectThisLocation">이 위치 선택</button>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ✅ 화장실 간단 등록 팝업 -->
+        <div id="addToiletModal" class="modal-backdrop hidden" aria-hidden="true">
+            <div class="modal" role="dialog" aria-modal="true" aria-labelledby="addToiletTitle">
+                <div class="modal-header">
+                    <div class="modal-title-wrap">
+                        <div id="addToiletTitle" class="modal-title" data-i18n="addToiletTitle">이 위치에 화장실 등록</div>
+                        <div class="modal-sub" data-i18n="addToiletSub">이름과 메모만 입력하면 돼요</div>
+                    </div>
+                    <button class="btn-ghost" onclick="closeAddToiletModal()">✕</button>
+                </div>
+
+                <div class="modal-body">
+                    <label class="field">
+                        <div class="label" data-i18n="toiletName">화장실 이름</div>
+                        <input id="addToiletName" class="input" placeholder="예: OO빌딩 1층 화장실" data-i18n-placeholder="toiletNamePlaceholder" maxlength="40" />
+                    </label>
+
+                    <label class="field">
+                        <div class="label" data-i18n="memo">메모</div>
+                        <input id="addToiletMemo" class="input" placeholder="예: 로비 오른쪽, 비번 없음" data-i18n-placeholder="memoPlaceholder" maxlength="80" />
+                    </label>
+
+                    <div id="addToiletError" class="error" style="display:none;"></div>
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn-pill btn-soft" onclick="closeAddToiletModal()" data-i18n="cancel">취소</button>
+                    <button class="btn-pill btn-primary" onclick="savePickedToiletFromModal()" data-i18n="save">저장</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast -->
+        <div id="toast" class="toast hidden"></div>
+
+        <!-- ✅ 사용자 화장실 수정 모달 (디자인만 동일, 기능은 추후) -->
+        <div id="editToiletModal" class="modal-wrap hidden">
+            <div class="modal">
+                <div class="modal-header">
+                    <div class="modal-title-row">
+                        <div class="modal-title" data-i18n="editMyToilet">내 화장실 수정</div>
+                    </div>
+                    <button class="btn-ghost" onclick="closeEditToiletModal()">✕</button>
+                </div>
+
+                <div class="modal-body">
+                    <div class="form-group">
+                        <div class="form-label" data-i18n="toiletName">화장실 이름</div>
+                        <input id="editToiletName" class="input" type="text" placeholder="예: 역삼역 3번출구 화장실" data-i18n-placeholder="editToiletNamePlaceholder" />
+                    </div>
+
+                    <div class="form-group">
+                        <div class="form-label" data-i18n="memo">메모</div>
+                        <input id="editToiletMemo" class="input" type="text" placeholder="예: 건물 1층 안쪽 / 깨끗함" data-i18n-placeholder="editMemoPlaceholder" />
+                    </div>
+
+                    <div id="editToiletErr" class="form-error hidden"></div>
+
+                    <div class="btn-row">
+                        <button class="btn-secondary" onclick="closeEditToiletModal()" data-i18n="cancel">취소</button>
+                        <button class="btn-primary" onclick="submitEditToiletModal()" data-i18n="save">저장</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+
+        let NEAREST_TOILET_ID = null;
+
+        (function () {
+            const LANGUAGE_KEY = window.TOILET_LANGUAGE_KEY || "toilet_language";
+            const FALLBACK_LANG = "ko";
+            const KNOWN_LANGS = new Set(["ko", "en", "ja", "zh", "th", "vi", "ru"]);
+
+            const I18N = {
+                ko: {
+                    appSlogan: "급할수록 침착하자",
+                    themeToggleAria: "화면 밝기 전환",
+                    themeToDark: "어두운 화면으로 전환",
+                    themeToLight: "밝은 화면으로 전환",
+                    themeLight: "라이트",
+                    themeDark: "다크",
+                    startAria: "시작하기",
+                    loginGateTitle: "로그인하고 급똥 SOS를 바로 시작해 보세요!",
+                    loginGateSub: "전화번호와 이름만 입력하면 바로 로그인할 수 있어요",
+                    loginGateBtn: "로그인하고 시작하기",
+                    me: "나",
+                    checkingAddress: "주소 확인 중…",
+                    addressLoadFailed: "주소를 불러오지 못했어요",
+                    list: "목록",
+                    radar: "레이더",
+                    signupTitle: "급똥 SOS 시작하기",
+                    signupSub: "전화번호만 입력하면 바로 사용할 수 있어요 🚽",
+                    close: "닫기",
+                    phoneNumber: "전화번호",
+                    phoneHint: "숫자만 입력 (하이픈 없이)",
+                    name: "이름",
+                    namePlaceholder: "홍길동",
+                    cancel: "취소",
+                    start: "시작하기",
+                    starting: "시작중…",
+                    settingsTitle: "급똥 SOS 설정",
+                    themeMode: "라이트모드 / 다크모드",
+                    languageSettings: "언어 설정",
+                    toiletInfoUpdate: "화장실 정보 업데이트",
+                    run: "실행",
+                    logout: "로그아웃",
+                    confirm: "확인",
+                    myLocation: "내 위치",
+                    mapModalSub: "위치를 직접 선택해 화장실을 등록할 수 있어요",
+                    selectThisLocation: "이 위치 선택",
+                    addToiletTitle: "이 위치에 화장실 등록",
+                    addToiletSub: "이름과 메모만 입력하면 돼요",
+                    toiletName: "화장실 이름",
+                    toiletNamePlaceholder: "예: OO빌딩 1층 화장실",
+                    memo: "메모",
+                    memoPlaceholder: "예: 로비 오른쪽, 비번 없음",
+                    save: "저장",
+                    editMyToilet: "내 화장실 수정",
+                    editToiletNamePlaceholder: "예: 역삼역 3번출구 화장실",
+                    editMemoPlaceholder: "예: 건물 1층 안쪽 / 깨끗함",
+                    noNearbyToilets: "근처 화장실을 찾지 못했어요 😭",
+                    unknownName: "이름없음",
+                    operating: "운영",
+                    typeUser: "직접등록",
+                    typeRail: "철도역",
+                    typeGg: "경기",
+                    typeNational: "전국",
+                    typeSeoul: "서울",
+                    typePublic: "공공",
+                    openAvailable: "이용 가능",
+                    openUnavailable: "이용 불가",
+                    noInfo: "정보 없음",
+                    genderSeparate: "남/여 분리",
+                    genderUnisex: "공용",
+                    indoor: "실내",
+                    outdoor: "실외",
+                    distance: "📍 거리",
+                    address: "🗺️ 주소",
+                    status: "🚦 상태",
+                    genderType: "🚻 남녀 구분",
+                    indoorOutdoor: "🏢 실내/실외",
+                    registeredBy: "⭐ {name} 님이 등록",
+                    delete: "삭제",
+                    deleteToiletTitle: "화장실을 삭제할까요?",
+                    deleteToiletSub: "삭제하면 되돌릴 수 없어요.",
+                    syncRunning: "화장실 정보를 업데이트하는 중이에요...",
+                    syncStillRunning: "업데이트가 계속 진행 중이에요. 잠시 후 다시 확인해 주세요.",
+                    syncDone: "업데이트 완료: {count}건 반영",
+                    syncFailed: "업데이트에 실패했어요. 잠시 후 다시 시도해 주세요.",
+                    invalidPhone: "전화번호를 정확히 입력해줘 (예: 01012345678)",
+                    enterName: "이름을 입력해줘",
+                    signupFailed: "회원가입에 실패했어. 다시 시도해줘.",
+                    currentLocationMissing: "현재 위치를 아직 확인하지 못했어요",
+                    selectedLocation: "선택한 위치",
+                    pickMapFirst: "먼저 지도에서 위치를 한 번 찍어주세요.",
+                    noCoordinate: "좌표가 없어요. 지도에서 위치를 먼저 선택해주세요.",
+                    loginRequired: "로그인이 필요해요",
+                    saveFailed: "저장에 실패했어요",
+                    enterToiletName: "화장실 이름을 입력해줘요",
+                    toiletSaved: "✅ 화장실이 저장되었어요",
+                    deleteFailed: "삭제에 실패했어요",
+                    deleted: "🗑️ 삭제되었어요",
+                    memoLoading: "메모 확인 중…",
+                    memoLoadFailed: "메모를 불러오지 못했어요",
+                    memoInputPlaceholder: "메모를 입력해 주세요",
+                    edit: "수정",
+                    saveAfterEdit: "수정 후 저장을 눌러주세요",
+                    enterMemo: "메모를 입력해 주세요",
+                    saved: "✅ 저장되었어요",
+                    designCheckSaved: "✅ (디자인 확인) 수정 저장 버튼 클릭됨",
+                    noAddressInfo: "주소 정보 없음"
+                },
+                en: {
+                    appSlogan: "Stay calm when it is urgent",
+                    themeToggleAria: "Toggle light mode",
+                    themeToDark: "Switch to dark mode",
+                    themeToLight: "Switch to light mode",
+                    themeLight: "Light",
+                    themeDark: "Dark",
+                    startAria: "Start",
+                    loginGateTitle: "Log in and start Toilet SOS right away!",
+                    loginGateSub: "Log in instantly with just your phone number and name",
+                    loginGateBtn: "Log in and start",
+                    me: "Me",
+                    checkingAddress: "Checking address…",
+                    addressLoadFailed: "Could not load address",
+                    list: "List",
+                    radar: "Radar",
+                    signupTitle: "Start Toilet SOS",
+                    signupSub: "Enter your phone number to start right away 🚽",
+                    close: "Close",
+                    phoneNumber: "Phone number",
+                    phoneHint: "Numbers only, no hyphens",
+                    name: "Name",
+                    namePlaceholder: "John Smith",
+                    cancel: "Cancel",
+                    start: "Start",
+                    starting: "Starting…",
+                    settingsTitle: "Restroom Rush Settings",
+                    themeMode: "Light mode / Dark mode",
+                    languageSettings: "Language",
+                    toiletInfoUpdate: "Update toilet information",
+                    run: "Run",
+                    logout: "Log out",
+                    confirm: "Confirm",
+                    myLocation: "My location",
+                    mapModalSub: "Pick a location to add a toilet",
+                    selectThisLocation: "Select this location",
+                    addToiletTitle: "Add a toilet here",
+                    addToiletSub: "Just enter a name and memo",
+                    toiletName: "Toilet name",
+                    toiletNamePlaceholder: "e.g. 1F restroom in OO Building",
+                    memo: "Memo",
+                    memoPlaceholder: "e.g. Right side of lobby, no passcode",
+                    save: "Save",
+                    editMyToilet: "Edit my toilet",
+                    editToiletNamePlaceholder: "e.g. Restroom near Yeoksam Station Exit 3",
+                    editMemoPlaceholder: "e.g. Inside 1F / clean",
+                    noNearbyToilets: "No nearby toilets found 😭",
+                    unknownName: "Unnamed",
+                    operating: "Open",
+                    typeUser: "User added",
+                    typeRail: "Rail station",
+                    typeGg: "Gyeonggi",
+                    typeNational: "National",
+                    typeSeoul: "Seoul",
+                    typePublic: "Public",
+                    openAvailable: "Available",
+                    openUnavailable: "Unavailable",
+                    noInfo: "No info",
+                    genderSeparate: "Male/Female separated",
+                    genderUnisex: "Unisex",
+                    indoor: "Indoor",
+                    outdoor: "Outdoor",
+                    distance: "📍 Distance",
+                    address: "🗺️ Address",
+                    status: "🚦 Status",
+                    genderType: "🚻 Gender type",
+                    indoorOutdoor: "🏢 Indoor/Outdoor",
+                    registeredBy: "⭐ Added by {name}",
+                    delete: "Delete",
+                    deleteToiletTitle: "Delete this toilet?",
+                    deleteToiletSub: "This cannot be undone.",
+                    syncRunning: "Updating toilet information...",
+                    syncStillRunning: "The update is still running. Please check again shortly.",
+                    syncDone: "Update complete: {count} records applied",
+                    syncFailed: "Update failed. Please try again later.",
+                    invalidPhone: "Enter a valid phone number, e.g. 01012345678",
+                    enterName: "Enter your name",
+                    signupFailed: "Sign-up failed. Please try again.",
+                    currentLocationMissing: "Your current location is not available yet",
+                    selectedLocation: "Selected location",
+                    pickMapFirst: "Tap a location on the map first.",
+                    noCoordinate: "No coordinates. Please select a location on the map first.",
+                    loginRequired: "Login required",
+                    saveFailed: "Save failed",
+                    enterToiletName: "Enter a toilet name",
+                    toiletSaved: "✅ Toilet saved",
+                    deleteFailed: "Delete failed",
+                    deleted: "🗑️ Deleted",
+                    memoLoading: "Checking memo…",
+                    memoLoadFailed: "Could not load memo",
+                    memoInputPlaceholder: "Enter a memo",
+                    edit: "Edit",
+                    saveAfterEdit: "Press Save after editing",
+                    enterMemo: "Enter a memo",
+                    saved: "✅ Saved",
+                    designCheckSaved: "✅ Save button clicked",
+                    noAddressInfo: "No address info"
+                },
+                ja: {
+                    appSlogan: "急ぐほど落ち着いて",
+                    themeToggleAria: "画面の明るさを切り替え",
+                    themeToDark: "ダークモードに切り替え",
+                    themeToLight: "ライトモードに切り替え",
+                    themeLight: "ライト",
+                    themeDark: "ダーク",
+                    startAria: "開始",
+                    loginGateTitle: "ログインしてRestroom Rushをすぐ始めましょう！",
+                    loginGateSub: "電話番号と名前だけですぐログインできます",
+                    loginGateBtn: "ログインして開始",
+                    me: "自分",
+                    checkingAddress: "住所を確認中…",
+                    addressLoadFailed: "住所を取得できませんでした",
+                    list: "リスト",
+                    radar: "レーダー",
+                    signupTitle: "Restroom Rushを開始",
+                    signupSub: "電話番号を入力するだけですぐ使えます 🚽",
+                    close: "閉じる",
+                    phoneNumber: "電話番号",
+                    phoneHint: "数字のみ、ハイフンなし",
+                    name: "名前",
+                    namePlaceholder: "山田太郎",
+                    cancel: "キャンセル",
+                    start: "開始",
+                    starting: "開始中…",
+                    settingsTitle: "Restroom Rush設定",
+                    themeMode: "ライトモード / ダークモード",
+                    languageSettings: "言語設定",
+                    toiletInfoUpdate: "トイレ情報を更新",
+                    run: "実行",
+                    logout: "ログアウト",
+                    confirm: "確認",
+                    myLocation: "現在地",
+                    mapModalSub: "場所を選んでトイレを登録できます",
+                    selectThisLocation: "この場所を選択",
+                    addToiletTitle: "この場所にトイレを登録",
+                    addToiletSub: "名前とメモだけ入力してください",
+                    toiletName: "トイレ名",
+                    toiletNamePlaceholder: "例: OOビル1階トイレ",
+                    memo: "メモ",
+                    memoPlaceholder: "例: ロビー右側、暗証番号なし",
+                    save: "保存",
+                    editMyToilet: "自分のトイレを編集",
+                    editToiletNamePlaceholder: "例: 駅3番出口近くのトイレ",
+                    editMemoPlaceholder: "例: 建物1階奥 / 清潔",
+                    noNearbyToilets: "近くのトイレが見つかりません 😭",
+                    unknownName: "名前なし",
+                    operating: "利用可",
+                    typeUser: "ユーザー登録",
+                    typeRail: "鉄道駅",
+                    typeGg: "京畿",
+                    typeNational: "全国",
+                    typeSeoul: "ソウル",
+                    typePublic: "公共",
+                    openAvailable: "利用可能",
+                    openUnavailable: "利用不可",
+                    noInfo: "情報なし",
+                    genderSeparate: "男女別",
+                    genderUnisex: "共用",
+                    indoor: "屋内",
+                    outdoor: "屋外",
+                    distance: "📍 距離",
+                    address: "🗺️ 住所",
+                    status: "🚦 状態",
+                    genderType: "🚻 男女区分",
+                    indoorOutdoor: "🏢 屋内/屋外",
+                    registeredBy: "⭐ {name}さんが登録",
+                    delete: "削除",
+                    deleteToiletTitle: "このトイレを削除しますか？",
+                    deleteToiletSub: "削除すると元に戻せません。",
+                    syncRunning: "トイレ情報を更新中です...",
+                    syncStillRunning: "更新がまだ進行中です。しばらくしてから確認してください。",
+                    syncDone: "更新完了: {count}件反映",
+                    syncFailed: "更新に失敗しました。後でもう一度お試しください。",
+                    invalidPhone: "正しい電話番号を入力してください（例: 01012345678）",
+                    enterName: "名前を入力してください",
+                    signupFailed: "登録に失敗しました。もう一度お試しください。",
+                    currentLocationMissing: "現在地をまだ確認できません",
+                    selectedLocation: "選択した場所",
+                    pickMapFirst: "まず地図で場所をタップしてください。",
+                    noCoordinate: "座標がありません。先に地図で場所を選んでください。",
+                    loginRequired: "ログインが必要です",
+                    saveFailed: "保存に失敗しました",
+                    enterToiletName: "トイレ名を入力してください",
+                    toiletSaved: "✅ トイレを保存しました",
+                    deleteFailed: "削除に失敗しました",
+                    deleted: "🗑️ 削除しました",
+                    memoLoading: "メモを確認中…",
+                    memoLoadFailed: "メモを取得できませんでした",
+                    memoInputPlaceholder: "メモを入力してください",
+                    edit: "編集",
+                    saveAfterEdit: "編集後に保存を押してください",
+                    enterMemo: "メモを入力してください",
+                    saved: "✅ 保存しました",
+                    designCheckSaved: "✅ 保存ボタンがクリックされました",
+                    noAddressInfo: "住所情報なし"
+                },
+                zh: {
+                    appSlogan: "越急越要冷静",
+                    themeToggleAria: "切换屏幕亮度",
+                    themeToDark: "切换到深色模式",
+                    themeToLight: "切换到浅色模式",
+                    themeLight: "浅色",
+                    themeDark: "深色",
+                    startAria: "开始",
+                    loginGateTitle: "登录后立即开始使用 Restroom Rush！",
+                    loginGateSub: "只需输入手机号和姓名即可登录",
+                    loginGateBtn: "登录并开始",
+                    me: "我",
+                    checkingAddress: "正在确认地址…",
+                    addressLoadFailed: "无法加载地址",
+                    list: "列表",
+                    radar: "雷达",
+                    signupTitle: "开始使用 Restroom Rush",
+                    signupSub: "输入手机号即可立即使用 🚽",
+                    close: "关闭",
+                    phoneNumber: "电话号码",
+                    phoneHint: "仅输入数字，不要连字符",
+                    name: "姓名",
+                    namePlaceholder: "张三",
+                    cancel: "取消",
+                    start: "开始",
+                    starting: "正在开始…",
+                    settingsTitle: "Restroom Rush 设置",
+                    themeMode: "浅色模式 / 深色模式",
+                    languageSettings: "语言设置",
+                    toiletInfoUpdate: "更新卫生间信息",
+                    run: "执行",
+                    logout: "退出登录",
+                    confirm: "确认",
+                    myLocation: "我的位置",
+                    mapModalSub: "选择位置即可添加卫生间",
+                    selectThisLocation: "选择此位置",
+                    addToiletTitle: "在此位置添加卫生间",
+                    addToiletSub: "只需输入名称和备注",
+                    toiletName: "卫生间名称",
+                    toiletNamePlaceholder: "例：OO大楼1层卫生间",
+                    memo: "备注",
+                    memoPlaceholder: "例：大厅右侧，无密码",
+                    save: "保存",
+                    editMyToilet: "编辑我的卫生间",
+                    editToiletNamePlaceholder: "例：驿三站3号出口附近卫生间",
+                    editMemoPlaceholder: "例：大楼1层内侧 / 干净",
+                    noNearbyToilets: "附近没有找到卫生间 😭",
+                    unknownName: "未命名",
+                    operating: "开放",
+                    typeUser: "用户添加",
+                    typeRail: "火车站",
+                    typeGg: "京畿",
+                    typeNational: "全国",
+                    typeSeoul: "首尔",
+                    typePublic: "公共",
+                    openAvailable: "可使用",
+                    openUnavailable: "不可使用",
+                    noInfo: "无信息",
+                    genderSeparate: "男女分开",
+                    genderUnisex: "男女通用",
+                    indoor: "室内",
+                    outdoor: "室外",
+                    distance: "📍 距离",
+                    address: "🗺️ 地址",
+                    status: "🚦 状态",
+                    genderType: "🚻 性别区分",
+                    indoorOutdoor: "🏢 室内/室外",
+                    registeredBy: "⭐ 由{name}添加",
+                    delete: "删除",
+                    deleteToiletTitle: "要删除这个卫生间吗？",
+                    deleteToiletSub: "删除后无法恢复。",
+                    syncRunning: "正在更新卫生间信息...",
+                    syncStillRunning: "更新仍在进行中。请稍后再查看。",
+                    syncDone: "更新完成：已应用{count}条",
+                    syncFailed: "更新失败。请稍后再试。",
+                    invalidPhone: "请输入正确的电话号码，例如 01012345678",
+                    enterName: "请输入姓名",
+                    signupFailed: "注册失败。请重试。",
+                    currentLocationMissing: "尚未获取当前位置",
+                    selectedLocation: "已选择的位置",
+                    pickMapFirst: "请先在地图上点选一个位置。",
+                    noCoordinate: "没有坐标。请先在地图上选择位置。",
+                    loginRequired: "需要登录",
+                    saveFailed: "保存失败",
+                    enterToiletName: "请输入卫生间名称",
+                    toiletSaved: "✅ 已保存卫生间",
+                    deleteFailed: "删除失败",
+                    deleted: "🗑️ 已删除",
+                    memoLoading: "正在确认备注…",
+                    memoLoadFailed: "无法加载备注",
+                    memoInputPlaceholder: "请输入备注",
+                    edit: "编辑",
+                    saveAfterEdit: "编辑后请点击保存",
+                    enterMemo: "请输入备注",
+                    saved: "✅ 已保存",
+                    designCheckSaved: "✅ 已点击保存按钮",
+                    noAddressInfo: "无地址信息"
+                },
+                th: {
+                    appSlogan: "ยิ่งรีบ ยิ่งต้องใจเย็น",
+                    themeToggleAria: "สลับความสว่างหน้าจอ",
+                    themeToDark: "เปลี่ยนเป็นโหมดมืด",
+                    themeToLight: "เปลี่ยนเป็นโหมดสว่าง",
+                    themeLight: "สว่าง",
+                    themeDark: "มืด",
+                    startAria: "เริ่ม",
+                    loginGateTitle: "เข้าสู่ระบบแล้วเริ่มใช้ Restroom Rush ได้ทันที!",
+                    loginGateSub: "กรอกเบอร์โทรและชื่อก็เข้าสู่ระบบได้เลย",
+                    loginGateBtn: "เข้าสู่ระบบและเริ่ม",
+                    me: "ฉัน",
+                    checkingAddress: "กำลังตรวจสอบที่อยู่…",
+                    addressLoadFailed: "โหลดที่อยู่ไม่ได้",
+                    list: "รายการ",
+                    radar: "เรดาร์",
+                    signupTitle: "เริ่มใช้ Restroom Rush",
+                    signupSub: "กรอกเบอร์โทรก็ใช้งานได้ทันที 🚽",
+                    close: "ปิด",
+                    phoneNumber: "เบอร์โทร",
+                    phoneHint: "กรอกเฉพาะตัวเลข ไม่ต้องมีขีด",
+                    name: "ชื่อ",
+                    namePlaceholder: "สมชาย",
+                    cancel: "ยกเลิก",
+                    start: "เริ่ม",
+                    starting: "กำลังเริ่ม…",
+                    settingsTitle: "ตั้งค่า Restroom Rush",
+                    themeMode: "โหมดสว่าง / โหมดมืด",
+                    languageSettings: "ภาษา",
+                    toiletInfoUpdate: "อัปเดตข้อมูลห้องน้ำ",
+                    run: "เริ่ม",
+                    logout: "ออกจากระบบ",
+                    confirm: "ยืนยัน",
+                    myLocation: "ตำแหน่งของฉัน",
+                    mapModalSub: "เลือกตำแหน่งเพื่อเพิ่มห้องน้ำได้",
+                    selectThisLocation: "เลือกตำแหน่งนี้",
+                    addToiletTitle: "เพิ่มห้องน้ำที่ตำแหน่งนี้",
+                    addToiletSub: "กรอกแค่ชื่อและบันทึก",
+                    toiletName: "ชื่อห้องน้ำ",
+                    toiletNamePlaceholder: "เช่น ห้องน้ำชั้น 1 อาคาร OO",
+                    memo: "บันทึก",
+                    memoPlaceholder: "เช่น ด้านขวาของล็อบบี้ ไม่มีรหัส",
+                    save: "บันทึก",
+                    editMyToilet: "แก้ไขห้องน้ำของฉัน",
+                    editToiletNamePlaceholder: "เช่น ห้องน้ำใกล้ทางออก 3 สถานี Yeoksam",
+                    editMemoPlaceholder: "เช่น ด้านในชั้น 1 / สะอาด",
+                    noNearbyToilets: "ไม่พบห้องน้ำใกล้เคียง 😭",
+                    unknownName: "ไม่มีชื่อ",
+                    operating: "เปิด",
+                    typeUser: "ผู้ใช้เพิ่ม",
+                    typeRail: "สถานีรถไฟ",
+                    typeGg: "คยองกี",
+                    typeNational: "ทั่วประเทศ",
+                    typeSeoul: "โซล",
+                    typePublic: "สาธารณะ",
+                    openAvailable: "ใช้งานได้",
+                    openUnavailable: "ใช้งานไม่ได้",
+                    noInfo: "ไม่มีข้อมูล",
+                    genderSeparate: "แยกชาย/หญิง",
+                    genderUnisex: "ใช้ร่วมกัน",
+                    indoor: "ในอาคาร",
+                    outdoor: "กลางแจ้ง",
+                    distance: "📍 ระยะทาง",
+                    address: "🗺️ ที่อยู่",
+                    status: "🚦 สถานะ",
+                    genderType: "🚻 ประเภทเพศ",
+                    indoorOutdoor: "🏢 ในอาคาร/กลางแจ้ง",
+                    registeredBy: "⭐ เพิ่มโดย {name}",
+                    delete: "ลบ",
+                    deleteToiletTitle: "ลบห้องน้ำนี้หรือไม่?",
+                    deleteToiletSub: "ลบแล้วไม่สามารถกู้คืนได้",
+                    syncRunning: "กำลังอัปเดตข้อมูลห้องน้ำ...",
+                    syncStillRunning: "การอัปเดตยังดำเนินอยู่ โปรดตรวจสอบอีกครั้งในภายหลัง",
+                    syncDone: "อัปเดตเสร็จแล้ว: ใช้ข้อมูล {count} รายการ",
+                    syncFailed: "อัปเดตไม่สำเร็จ โปรดลองใหม่ภายหลัง",
+                    invalidPhone: "กรอกเบอร์โทรให้ถูกต้อง เช่น 01012345678",
+                    enterName: "กรุณากรอกชื่อ",
+                    signupFailed: "สมัครไม่สำเร็จ โปรดลองอีกครั้ง",
+                    currentLocationMissing: "ยังไม่พบตำแหน่งปัจจุบัน",
+                    selectedLocation: "ตำแหน่งที่เลือก",
+                    pickMapFirst: "โปรดแตะตำแหน่งบนแผนที่ก่อน",
+                    noCoordinate: "ไม่มีพิกัด โปรดเลือกตำแหน่งบนแผนที่ก่อน",
+                    loginRequired: "ต้องเข้าสู่ระบบ",
+                    saveFailed: "บันทึกไม่สำเร็จ",
+                    enterToiletName: "กรุณากรอกชื่อห้องน้ำ",
+                    toiletSaved: "✅ บันทึกห้องน้ำแล้ว",
+                    deleteFailed: "ลบไม่สำเร็จ",
+                    deleted: "🗑️ ลบแล้ว",
+                    memoLoading: "กำลังตรวจสอบบันทึก…",
+                    memoLoadFailed: "โหลดบันทึกไม่ได้",
+                    memoInputPlaceholder: "กรอกบันทึก",
+                    edit: "แก้ไข",
+                    saveAfterEdit: "แก้ไขแล้วกดบันทึก",
+                    enterMemo: "กรุณากรอกบันทึก",
+                    saved: "✅ บันทึกแล้ว",
+                    designCheckSaved: "✅ กดปุ่มบันทึกแล้ว",
+                    noAddressInfo: "ไม่มีข้อมูลที่อยู่"
+                },
+                vi: {
+                    appSlogan: "Càng gấp càng bình tĩnh",
+                    themeToggleAria: "Đổi độ sáng màn hình",
+                    themeToDark: "Chuyển sang chế độ tối",
+                    themeToLight: "Chuyển sang chế độ sáng",
+                    themeLight: "Sáng",
+                    themeDark: "Tối",
+                    startAria: "Bắt đầu",
+                    loginGateTitle: "Đăng nhập và dùng Restroom Rush ngay!",
+                    loginGateSub: "Chỉ cần số điện thoại và tên là có thể đăng nhập",
+                    loginGateBtn: "Đăng nhập và bắt đầu",
+                    me: "Tôi",
+                    checkingAddress: "Đang kiểm tra địa chỉ…",
+                    addressLoadFailed: "Không thể tải địa chỉ",
+                    list: "Danh sách",
+                    radar: "Radar",
+                    signupTitle: "Bắt đầu Restroom Rush",
+                    signupSub: "Nhập số điện thoại để dùng ngay 🚽",
+                    close: "Đóng",
+                    phoneNumber: "Số điện thoại",
+                    phoneHint: "Chỉ nhập số, không dấu gạch",
+                    name: "Tên",
+                    namePlaceholder: "Nguyễn Văn A",
+                    cancel: "Hủy",
+                    start: "Bắt đầu",
+                    starting: "Đang bắt đầu…",
+                    settingsTitle: "Cài đặt Restroom Rush",
+                    themeMode: "Chế độ sáng / Chế độ tối",
+                    languageSettings: "Ngôn ngữ",
+                    toiletInfoUpdate: "Cập nhật thông tin nhà vệ sinh",
+                    run: "Chạy",
+                    logout: "Đăng xuất",
+                    confirm: "Xác nhận",
+                    myLocation: "Vị trí của tôi",
+                    mapModalSub: "Chọn vị trí để thêm nhà vệ sinh",
+                    selectThisLocation: "Chọn vị trí này",
+                    addToiletTitle: "Thêm nhà vệ sinh tại đây",
+                    addToiletSub: "Chỉ cần nhập tên và ghi chú",
+                    toiletName: "Tên nhà vệ sinh",
+                    toiletNamePlaceholder: "Ví dụ: Nhà vệ sinh tầng 1 tòa OO",
+                    memo: "Ghi chú",
+                    memoPlaceholder: "Ví dụ: Bên phải sảnh, không cần mật mã",
+                    save: "Lưu",
+                    editMyToilet: "Sửa nhà vệ sinh của tôi",
+                    editToiletNamePlaceholder: "Ví dụ: Nhà vệ sinh gần lối ra 3 ga Yeoksam",
+                    editMemoPlaceholder: "Ví dụ: Bên trong tầng 1 / sạch",
+                    noNearbyToilets: "Không tìm thấy nhà vệ sinh gần đây 😭",
+                    unknownName: "Không tên",
+                    operating: "Đang mở",
+                    typeUser: "Người dùng thêm",
+                    typeRail: "Ga tàu",
+                    typeGg: "Gyeonggi",
+                    typeNational: "Toàn quốc",
+                    typeSeoul: "Seoul",
+                    typePublic: "Công cộng",
+                    openAvailable: "Có thể dùng",
+                    openUnavailable: "Không thể dùng",
+                    noInfo: "Không có thông tin",
+                    genderSeparate: "Nam/Nữ riêng",
+                    genderUnisex: "Dùng chung",
+                    indoor: "Trong nhà",
+                    outdoor: "Ngoài trời",
+                    distance: "📍 Khoảng cách",
+                    address: "🗺️ Địa chỉ",
+                    status: "🚦 Trạng thái",
+                    genderType: "🚻 Phân loại giới tính",
+                    indoorOutdoor: "🏢 Trong nhà/Ngoài trời",
+                    registeredBy: "⭐ Do {name} thêm",
+                    delete: "Xóa",
+                    deleteToiletTitle: "Xóa nhà vệ sinh này?",
+                    deleteToiletSub: "Sau khi xóa sẽ không thể khôi phục.",
+                    syncRunning: "Đang cập nhật thông tin nhà vệ sinh...",
+                    syncStillRunning: "Cập nhật vẫn đang chạy. Vui lòng kiểm tra lại sau.",
+                    syncDone: "Cập nhật xong: đã áp dụng {count} mục",
+                    syncFailed: "Cập nhật thất bại. Vui lòng thử lại sau.",
+                    invalidPhone: "Nhập số điện thoại hợp lệ, ví dụ 01012345678",
+                    enterName: "Nhập tên của bạn",
+                    signupFailed: "Đăng ký thất bại. Vui lòng thử lại.",
+                    currentLocationMissing: "Chưa xác định được vị trí hiện tại",
+                    selectedLocation: "Vị trí đã chọn",
+                    pickMapFirst: "Hãy chạm vào một vị trí trên bản đồ trước.",
+                    noCoordinate: "Không có tọa độ. Vui lòng chọn vị trí trên bản đồ trước.",
+                    loginRequired: "Cần đăng nhập",
+                    saveFailed: "Lưu thất bại",
+                    enterToiletName: "Nhập tên nhà vệ sinh",
+                    toiletSaved: "✅ Đã lưu nhà vệ sinh",
+                    deleteFailed: "Xóa thất bại",
+                    deleted: "🗑️ Đã xóa",
+                    memoLoading: "Đang kiểm tra ghi chú…",
+                    memoLoadFailed: "Không thể tải ghi chú",
+                    memoInputPlaceholder: "Nhập ghi chú",
+                    edit: "Sửa",
+                    saveAfterEdit: "Sau khi sửa hãy bấm Lưu",
+                    enterMemo: "Nhập ghi chú",
+                    saved: "✅ Đã lưu",
+                    designCheckSaved: "✅ Đã bấm nút lưu",
+                    noAddressInfo: "Không có thông tin địa chỉ"
+                },
+                ru: {
+                    appSlogan: "Чем срочнее, тем спокойнее",
+                    themeToggleAria: "Переключить яркость экрана",
+                    themeToDark: "Перейти в темный режим",
+                    themeToLight: "Перейти в светлый режим",
+                    themeLight: "Светлая",
+                    themeDark: "Темная",
+                    startAria: "Начать",
+                    loginGateTitle: "Войдите и сразу начните пользоваться Restroom Rush!",
+                    loginGateSub: "Введите телефон и имя, чтобы быстро войти",
+                    loginGateBtn: "Войти и начать",
+                    me: "Я",
+                    checkingAddress: "Проверяем адрес…",
+                    addressLoadFailed: "Не удалось загрузить адрес",
+                    list: "Список",
+                    radar: "Радар",
+                    signupTitle: "Начать Restroom Rush",
+                    signupSub: "Введите телефон, чтобы сразу начать 🚽",
+                    close: "Закрыть",
+                    phoneNumber: "Телефон",
+                    phoneHint: "Только цифры, без дефисов",
+                    name: "Имя",
+                    namePlaceholder: "Иван Иванов",
+                    cancel: "Отмена",
+                    start: "Начать",
+                    starting: "Запуск…",
+                    settingsTitle: "Настройки Restroom Rush",
+                    themeMode: "Светлый / Темный режим",
+                    languageSettings: "Язык",
+                    toiletInfoUpdate: "Обновить данные туалетов",
+                    run: "Запуск",
+                    logout: "Выйти",
+                    confirm: "Подтвердить",
+                    myLocation: "Мое местоположение",
+                    mapModalSub: "Выберите место, чтобы добавить туалет",
+                    selectThisLocation: "Выбрать это место",
+                    addToiletTitle: "Добавить туалет здесь",
+                    addToiletSub: "Введите только название и заметку",
+                    toiletName: "Название туалета",
+                    toiletNamePlaceholder: "Напр.: туалет на 1 этаже здания OO",
+                    memo: "Заметка",
+                    memoPlaceholder: "Напр.: справа от лобби, без кода",
+                    save: "Сохранить",
+                    editMyToilet: "Изменить мой туалет",
+                    editToiletNamePlaceholder: "Напр.: туалет у выхода 3 станции Yeoksam",
+                    editMemoPlaceholder: "Напр.: внутри 1 этажа / чисто",
+                    noNearbyToilets: "Поблизости туалеты не найдены 😭",
+                    unknownName: "Без названия",
+                    operating: "Открыто",
+                    typeUser: "Добавлено пользователем",
+                    typeRail: "Ж/д станция",
+                    typeGg: "Кёнгидо",
+                    typeNational: "По стране",
+                    typeSeoul: "Сеул",
+                    typePublic: "Общественный",
+                    openAvailable: "Доступно",
+                    openUnavailable: "Недоступно",
+                    noInfo: "Нет данных",
+                    genderSeparate: "М/Ж раздельно",
+                    genderUnisex: "Унисекс",
+                    indoor: "В помещении",
+                    outdoor: "На улице",
+                    distance: "📍 Расстояние",
+                    address: "🗺️ Адрес",
+                    status: "🚦 Статус",
+                    genderType: "🚻 Тип по полу",
+                    indoorOutdoor: "🏢 В помещении/На улице",
+                    registeredBy: "⭐ Добавил(а) {name}",
+                    delete: "Удалить",
+                    deleteToiletTitle: "Удалить этот туалет?",
+                    deleteToiletSub: "Это действие нельзя отменить.",
+                    syncRunning: "Обновляем данные туалетов...",
+                    syncStillRunning: "Обновление еще идет. Проверьте чуть позже.",
+                    syncDone: "Обновление завершено: применено {count}",
+                    syncFailed: "Не удалось обновить. Попробуйте позже.",
+                    invalidPhone: "Введите корректный телефон, например 01012345678",
+                    enterName: "Введите имя",
+                    signupFailed: "Не удалось зарегистрироваться. Попробуйте снова.",
+                    currentLocationMissing: "Текущее местоположение пока недоступно",
+                    selectedLocation: "Выбранное место",
+                    pickMapFirst: "Сначала коснитесь места на карте.",
+                    noCoordinate: "Нет координат. Сначала выберите место на карте.",
+                    loginRequired: "Требуется вход",
+                    saveFailed: "Не удалось сохранить",
+                    enterToiletName: "Введите название туалета",
+                    toiletSaved: "✅ Туалет сохранен",
+                    deleteFailed: "Не удалось удалить",
+                    deleted: "🗑️ Удалено",
+                    memoLoading: "Проверяем заметку…",
+                    memoLoadFailed: "Не удалось загрузить заметку",
+                    memoInputPlaceholder: "Введите заметку",
+                    edit: "Изменить",
+                    saveAfterEdit: "После редактирования нажмите Сохранить",
+                    enterMemo: "Введите заметку",
+                    saved: "✅ Сохранено",
+                    designCheckSaved: "✅ Нажата кнопка сохранения",
+                    noAddressInfo: "Нет данных об адресе"
+                }
+            };
+
+            function normalizeLang(lang) {
+                return KNOWN_LANGS.has(lang) ? lang : FALLBACK_LANG;
+            }
+
+            function translate(key, params = {}) {
+                const lang = normalizeLang(localStorage.getItem(LANGUAGE_KEY) || FALLBACK_LANG);
+                const source = I18N[lang]?.[key] ?? I18N[FALLBACK_LANG]?.[key] ?? key;
+                return String(source).replace(/\{(\w+)\}/g, (_, name) => params[name] ?? "");
+            }
+
+            let languageRefreshTimers = [];
+
+            function forceRefreshNearbyToilets() {
+                if (typeof window.setLocationFromNative !== "function") return;
+                if (window.__lastLat == null || window.__lastLon == null) return;
+                window.setLocationFromNative(window.__lastLat, window.__lastLon, window.MY_HEADING_DEG || 0, -1, -1, true);
+            }
+
+            function scheduleTranslationRefresh(lang) {
+                languageRefreshTimers.forEach((timerId) => clearTimeout(timerId));
+                languageRefreshTimers = [];
+
+                if (lang === "ko") return;
+
+                [2000, 5000].forEach((delayMs) => {
+                    const timerId = setTimeout(() => {
+                        if (window.getToiletLanguage?.() !== lang) return;
+                        forceRefreshNearbyToilets();
+                    }, delayMs);
+                    languageRefreshTimers.push(timerId);
+                });
+            }
+
+            function applyLanguage(lang = localStorage.getItem(LANGUAGE_KEY) || FALLBACK_LANG) {
+                const normalized = normalizeLang(lang);
+                document.documentElement.setAttribute("lang", normalized);
+
+                document.querySelectorAll("[data-i18n]").forEach((el) => {
+                    el.textContent = translate(el.dataset.i18n);
+                });
+                document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+                    el.setAttribute("placeholder", translate(el.dataset.i18nPlaceholder));
+                });
+                document.querySelectorAll("[data-i18n-aria-label]").forEach((el) => {
+                    el.setAttribute("aria-label", translate(el.dataset.i18nAriaLabel));
+                });
+                document.querySelectorAll("[data-i18n-brand]").forEach((el) => {
+                    el.textContent = normalized === "ko" ? "급똥 SOS" : "Restroom Rush";
+                });
+
+                if (window.applyToiletTheme && window.getToiletTheme) {
+                    window.applyToiletTheme(window.getToiletTheme());
+                }
+                if (typeof window.refreshViewToggleText === "function") window.refreshViewToggleText();
+                if (typeof window.refreshAddressTextForLanguage === "function") window.refreshAddressTextForLanguage();
+                if (typeof window.refreshLocalizedToiletUi === "function") window.refreshLocalizedToiletUi();
+                forceRefreshNearbyToilets();
+            }
+
+            window.TOILET_LANGUAGE_KEY = LANGUAGE_KEY;
+            window.t = translate;
+            window.getToiletLanguage = () => normalizeLang(localStorage.getItem(LANGUAGE_KEY) || FALLBACK_LANG);
+            window.setToiletLanguage = (lang) => {
+                const normalized = normalizeLang(lang);
+                localStorage.setItem(LANGUAGE_KEY, normalized);
+                applyLanguage(normalized);
+                scheduleTranslationRefresh(normalized);
+            };
+            window.applyToiletLanguage = applyLanguage;
+
+            applyLanguage();
+        })();
+
+        (function () {
+            const THEME_KEY = "toilet_theme";
+
+            function applyTheme(theme) {
+                const isLight = theme === "light";
+                document.documentElement.classList.toggle("light-mode", isLight);
+                const toggle = document.getElementById("themeToggle");
+                if (toggle) {
+                    toggle.setAttribute("aria-pressed", String(isLight));
+                    toggle.setAttribute("title", isLight ? t("themeToDark") : t("themeToLight"));
+                }
+                const settingsState = document.getElementById("settingsThemeState");
+                if (settingsState) settingsState.textContent = isLight ? t("themeLight") : t("themeDark");
+            }
+
+            function toggleTheme() {
+                const next = document.documentElement.classList.contains("light-mode") ? "dark" : "light";
+                localStorage.setItem(THEME_KEY, next);
+                applyTheme(next);
+            }
+
+            window.applyToiletTheme = applyTheme;
+            window.toggleToiletTheme = toggleTheme;
+            window.getToiletTheme = function () {
+                return document.documentElement.classList.contains("light-mode") ? "light" : "dark";
+            };
+
+            applyTheme(localStorage.getItem(THEME_KEY) || "dark");
+
+            requestAnimationFrame(() => {
+                const toggle = document.getElementById("themeToggle");
+                if (!toggle) return;
+                toggle.addEventListener("click", toggleTheme);
+                toggle.addEventListener("keydown", (e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        toggleTheme();
+                    }
+                });
+            });
+        })();
+
+
+        // 로그인한 사용자 이름을 저장해둘 변수 (이미 다른 곳에 있으면 그거 쓰면 됨)
+        let __loginName = "";   // 예: "서은표" 같은 값이 들어오도록
+        let __loginUid = "";   // 필요하면
+
+        let __editMode = false;
+        let __editToiletUid = null;
+        let __editLat = null;
+        let __editLon = null;
+
+
+
+        // ===== by CCD Channel 글자색 애니메이션 =====
+        (function () {
+            const target = document.getElementById("byCcd");
+            if (!target) return;
+
+            const text = target.textContent;
+            target.textContent = "";
+
+            const palette = ["#60A5FA", "#A78BFA", "#34D399", "#FBBF24", "#FB7185", "#22D3EE", "#F472B6", "#A3E635", "#93C5FD", "#FCA5A5"];
+            const randomColor = () => palette[Math.floor(Math.random() * palette.length)];
+
+            const spans = [];
+            for (const ch of text) {
+                const span = document.createElement("span");
+                span.className = "ch";
+                span.textContent = ch === " " ? "\u00A0" : ch;
+                target.appendChild(span);
+                spans.push(span);
+            }
+
+            function animateColors() {
+                spans.forEach((span) => {
+                    if (span.textContent.trim() !== "") span.style.color = randomColor();
+                });
+            }
+
+            animateColors();
+            setInterval(animateColors, 2000);
+        })();
+
+        // ===== 로그인/회원가입 로직 =====
+        (function () {
+            const modal = document.getElementById("signupModal");
+            const logoutModal = document.getElementById("logoutModal");
+            const openBtn = document.getElementById("loginBtn");
+            const gateBtn = document.getElementById("loginGateBtn");
+            const closeBtn = document.getElementById("closeSignup");
+            const cancelBtn = document.getElementById("cancelSignup");
+            const submitBtn = document.getElementById("submitSignup");
+            const closeLogoutBtn = document.getElementById("closeLogout");
+            const confirmLogoutBtn = document.getElementById("confirmLogout");
+            const settingsThemeToggle = document.getElementById("settingsThemeToggle");
+            const settingsLanguageSelect = document.getElementById("settingsLanguageSelect");
+            const syncToiletsBtn = document.getElementById("syncToiletsBtn");
+            const settingsSyncStatus = document.getElementById("settingsSyncStatus");
+
+            const phoneEl = document.getElementById("signupPhone");
+            const nameEl = document.getElementById("signupName");
+            const errEl = document.getElementById("signupError");
+            const LANGUAGE_KEY = "toilet_language";
+
+            function showError(msg) {
+                errEl.style.display = "block";
+                errEl.textContent = msg;
+            }
+            function clearError() {
+                errEl.style.display = "none";
+                errEl.textContent = "";
+            }
+            function resetSubmitBtn() {
+                submitBtn.disabled = false;
+                submitBtn.textContent = t("start");
+            }
+
+            function normalizePhone(raw) {
+                return String(raw || "").replace(/[^0-9]/g, "").trim();
+            }
+
+            function hasStoredMember() {
+                return !!String(localStorage.getItem("member_uid") || "").trim()
+                    && !!String(localStorage.getItem("member_name") || "").trim();
+            }
+
+            function setServiceAuth(isLoggedIn) {
+                document.documentElement.classList.toggle("auth-locked", !isLoggedIn);
+            }
+
+            function isServiceUnlocked() {
+                return hasStoredMember() && !document.documentElement.classList.contains("auth-locked");
+            }
+
+            window.isServiceLoggedIn = isServiceUnlocked;
+            window.openSignupForService = function () {
+                doLoginWithLocalPhone({ openSignupIfMissing: true });
+            };
+
+            function setLoginButtonName(name) {
+                const n = String(name || "").trim();
+                if (!n) return;
+
+                const display = n.length > 4 ? (n.slice(0, 4) + "…") : n;
+
+                const btn = document.getElementById("loginBtn");
+                if (!btn) return;
+
+                btn.textContent = display;
+                btn.classList.remove("btn-icon");   // 이모지용 스타일 해제
+                btn.style.fontSize = "clamp(12px, 2.4vw, 14px)";
+            }
+
+            function resetLoginButton() {
+                const btn = document.getElementById("loginBtn");
+                if (!btn) return;
+
+                btn.textContent = "😅";
+                btn.classList.add("btn-icon");
+                btn.style.fontSize = "";
+                btn.setAttribute("aria-label", t("startAria"));
+            }
+
+            function openLogoutModal() {
+                if (!logoutModal) return;
+                if (settingsSyncStatus) settingsSyncStatus.textContent = "";
+                if (window.applyToiletTheme && window.getToiletTheme) {
+                    window.applyToiletTheme(window.getToiletTheme());
+                }
+                logoutModal.classList.add("show");
+                logoutModal.setAttribute("aria-hidden", "false");
+            }
+
+            function closeLogoutModal() {
+                if (!logoutModal) return;
+                logoutModal.classList.remove("show");
+                logoutModal.setAttribute("aria-hidden", "true");
+            }
+
+            function logoutAndLock() {
+                ["member_id", "member_uid", "member_name", "member_phone"].forEach((key) => {
+                    localStorage.removeItem(key);
+                });
+
+                __loginName = "";
+                resetLoginButton();
+                closeLogoutModal();
+                setServiceAuth(false);
+
+                const list = document.getElementById("toiletList");
+                if (list) list.innerHTML = "";
+                document.querySelectorAll(".radar-marker").forEach((el) => el.remove());
+                TOILETS = [];
+                NEAREST_TOILET_ID = null;
+                __lastRenderedLat = null;
+                __lastRenderedLon = null;
+                __lastRenderedRadiusM = null;
+            }
+
+            async function sleep(ms) {
+                return new Promise(resolve => setTimeout(resolve, ms));
+            }
+
+            async function syncSeoulToiletsFromSettings() {
+                if (!syncToiletsBtn || !settingsSyncStatus) return;
+
+                syncToiletsBtn.disabled = true;
+                settingsSyncStatus.textContent = t("syncRunning");
+
+                try {
+                    const startRes = await fetch("/admin/sync/seoul?token=ccd-admin", { cache: "no-store" });
+                    const startData = await startRes.json().catch(() => null);
+                    if (!startRes.ok || !startData || !startData.ok) {
+                        throw new Error((startData && startData.error) ? startData.error : "sync start failed");
+                    }
+
+                    let statusData = startData;
+                    for (let i = 0; i < 20; i++) {
+                        await sleep(1200);
+                        const statusRes = await fetch("/admin/sync/status?token=ccd-admin", { cache: "no-store" });
+                        statusData = await statusRes.json().catch(() => null);
+                        if (!statusRes.ok || !statusData || !statusData.ok) {
+                            throw new Error((statusData && statusData.error) ? statusData.error : "sync status failed");
+                        }
+                        if (!statusData.state?.running) break;
+                    }
+
+                    const state = statusData.state || {};
+                    if (state.running) {
+                        settingsSyncStatus.textContent = t("syncStillRunning");
+                        return;
+                    }
+                    if (state.last_error) {
+                        throw new Error(state.last_error);
+                    }
+
+                    const result = state.last_result || {};
+                    settingsSyncStatus.textContent = t("syncDone", { count: result.saved ?? 0 });
+
+                    if (__lastLat != null && __lastLon != null) {
+                        window.setLocationFromNative(__lastLat, __lastLon, MY_HEADING_DEG, -1, -1, true);
+                    }
+                } catch (err) {
+                    console.error("settings sync error:", err);
+                    settingsSyncStatus.textContent = t("syncFailed");
+                } finally {
+                    syncToiletsBtn.disabled = false;
+                }
+            }
+
+            // ✅ (옵션) Android 네이티브에서 전화번호 넘겨줄 경우 대비
+            let cachedPhoneFromNative = "";
+            window.setPhoneFromNative = function (phone) {
+                const digits = normalizePhone(phone);
+                if (!digits) return;
+
+                cachedPhoneFromNative = digits;
+                if (phoneEl && !String(phoneEl.value || "").trim()) phoneEl.value = cachedPhoneFromNative;
+            };
+
+            function openModal() {
+                clearError();
+                resetSubmitBtn();
+
+                modal.classList.add("show");
+                modal.setAttribute("aria-hidden", "false");
+
+                // 캐시된 번호가 있으면 비어있을 때만 채움
+                if (cachedPhoneFromNative && !String(phoneEl.value || "").trim()) {
+                    phoneEl.value = cachedPhoneFromNative;
+                }
+
+                if (!String(phoneEl.value || "").trim() && window.AndroidBridge?.requestPhoneNumberHint) {
+                    window.AndroidBridge.requestPhoneNumberHint();
+                }
+
+                setTimeout(() => {
+                    if (String(phoneEl.value || "").trim().length >= 10) nameEl.focus();
+                    else phoneEl.focus();
+                }, 50);
+            }
+
+            function closeModal() {
+                modal.classList.remove("show");
+                modal.setAttribute("aria-hidden", "true");
+                resetSubmitBtn();
+                clearError();
+            }
+            window.closeSignupModal = closeModal;
+            window.isSignupModalOpen = () => modal.classList.contains("show");
+            // 전화번호: 숫자만
+            phoneEl.addEventListener("input", () => {
+                phoneEl.value = normalizePhone(phoneEl.value);
+            });
+
+            // 바깥 클릭 닫기
+            modal.addEventListener("click", (e) => {
+                if (e.target === modal) closeModal();
+            });
+            logoutModal?.addEventListener("click", (e) => {
+                if (e.target === logoutModal) closeLogoutModal();
+            });
+
+            // ESC 닫기
+            document.addEventListener("keydown", (e) => {
+                if (e.key === "Escape" && modal.classList.contains("show")) closeModal();
+                if (e.key === "Escape" && logoutModal?.classList.contains("show")) closeLogoutModal();
+            });
+
+            // ✅ 로컬 phone으로 서버 조회 → 성공이면 버튼에 이름 표시 / 실패(404)이면 모달 오픈(옵션)
+            function doLoginWithLocalPhone({ openSignupIfMissing = false } = {}) {
+                const phone = normalizePhone(localStorage.getItem("member_phone"));
+
+                // phone 자체가 없으면: 자동로그인에서는 조용히 종료 / 버튼클릭이면 모달 띄우기
+                if (!phone) {
+                    setServiceAuth(false);
+                    if (openSignupIfMissing) {
+                        phoneEl.value = "";
+                        nameEl.value = "";
+                        openModal();
+                    }
+                    return;
+                }
+
+                fetch("/api/login", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ phone })
+                })
+                    .then(async (res) => {
+                        let data = null;
+                        try { data = await res.json(); } catch (_) { }
+
+                        if (!res.ok || !data || !data.ok) {
+                            if (res.status === 404 && openSignupIfMissing) {
+                                // DB에 없으면 가입 유도
+                                phoneEl.value = phone;
+                                nameEl.value = "";
+                                openModal();
+                            }
+                            throw new Error((data && data.msg) ? data.msg : "login failed");
+                        }
+                        return data;
+                    })
+                    .then((data) => {
+                        const member = data.member;
+
+                        localStorage.setItem("member_id", member.member_id);
+                        localStorage.setItem("member_uid", member.member_uid);
+                        localStorage.setItem("member_name", member.name);
+                        localStorage.setItem("member_phone", member.phone);
+
+                        // ✅ 전역 로그인 사용자 이름 설정
+                        __loginName = member.name;
+                        setLoginButtonName(member.name);
+                        setServiceAuth(true);
+                        console.log("로그인 완료:", member);
+                    })
+                    .catch((err) => {
+                        console.error("login error:", err);
+                        setServiceAuth(false);
+                    });
+            }
+
+            // 로그인 버튼 클릭: 로그인 시도 → 없으면 회원가입 모달
+            openBtn.addEventListener("click", () => {
+                const uid = localStorage.getItem("member_uid");
+                if (uid && isServiceUnlocked()) {
+                    openLogoutModal();
+                    return;
+                } // 이미 로그인 상태면 아무것도 안 함(원하면 여기서 로그아웃 UI 붙이면 됨)
+
+                doLoginWithLocalPhone({ openSignupIfMissing: true });
+            });
+
+            // 닫기/취소
+            gateBtn?.addEventListener("click", () => {
+                doLoginWithLocalPhone({ openSignupIfMissing: true });
+            });
+
+            [closeBtn, cancelBtn].forEach(btn => btn && btn.addEventListener("click", closeModal));
+            closeLogoutBtn?.addEventListener("click", closeLogoutModal);
+            confirmLogoutBtn?.addEventListener("click", logoutAndLock);
+            settingsThemeToggle?.addEventListener("click", () => {
+                if (window.toggleToiletTheme) window.toggleToiletTheme();
+            });
+            if (settingsLanguageSelect) {
+                settingsLanguageSelect.value = localStorage.getItem(LANGUAGE_KEY) || "ko";
+                settingsLanguageSelect.addEventListener("change", () => {
+                    if (window.setToiletLanguage) window.setToiletLanguage(settingsLanguageSelect.value);
+                    else localStorage.setItem(LANGUAGE_KEY, settingsLanguageSelect.value);
+                });
+            }
+            syncToiletsBtn?.addEventListener("click", syncSeoulToiletsFromSettings);
+
+            // 가입하기
+            submitBtn.addEventListener("click", () => {
+                clearError();
+
+                const phone = normalizePhone(phoneEl.value);
+                const name = String(nameEl.value || "").trim();
+
+                if (!phone || phone.length < 10) {
+                    showError(t("invalidPhone"));
+                    phoneEl.focus();
+                    return;
+                }
+                if (!name) {
+                    showError(t("enterName"));
+                    nameEl.focus();
+                    return;
+                }
+
+                submitBtn.disabled = true;
+                submitBtn.textContent = t("starting");
+
+                fetch("/api/signup", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ phone, name })
+                })
+                    .then(async (res) => {
+                        let data = null;
+                        try { data = await res.json(); } catch (_) { }
+                        if (!res.ok || !data || !data.ok) throw new Error((data && data.msg) ? data.msg : "signup failed");
+                        return data;
+                    })
+                    .then((data) => {
+                        const member = data.member;
+
+                        localStorage.setItem("member_id", member.member_id);
+                        localStorage.setItem("member_uid", member.member_uid);
+                        localStorage.setItem("member_name", member.name);
+                        localStorage.setItem("member_phone", member.phone);
+
+                        setLoginButtonName(member.name);
+                        __loginName = member.name;
+                        setServiceAuth(true);
+                        closeModal();
+                        console.log("회원가입/로그인 완료:", data.type, member);
+                    })
+                    .catch((err) => {
+                        console.error("signup error:", err);
+                        showError(t("signupFailed"));
+                        resetSubmitBtn();
+                    });
+            });
+
+            // ✅ 페이지 로드 시 자동 로그인 1회 시도 (모달 절대 안 띄움)
+            const cachedName = String(localStorage.getItem("member_name") || "").trim();
+            if (cachedName) setLoginButtonName(cachedName);
+            setServiceAuth(hasStoredMember());
+            doLoginWithLocalPhone();
+
+        })();
+
+        // ✅ 반경(미터) 설정: 바깥 링이 800m라고 가정
+        const RADAR_MAX_M = 2500;
+        const RADAR_MIN_ZOOM_M = 30;
+        const RADAR_MAX_ZOOM_M = 8000;
+        const RADAR_RING_STEPS_M = [5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 5000];
+
+        function metersXYFromLatLon(lat0, lon0, lat, lon) {
+            const R = 6371000;
+            const dLat = (lat - lat0) * Math.PI / 180;
+            const dLon = (lon - lon0) * Math.PI / 180;
+            const x = dLon * Math.cos(lat0 * Math.PI / 180) * R; // east +
+            const y = dLat * R;                                // north +
+            return { x, y };
+        }
+
+        // =========================
+        // 전역 상태
+        // =========================
+        let MY_LOC = { lat: null, lon: null };
+        let MY_HEADING_DEG = 0;
+        let RADAR_DISPLAY_HEADING_DEG = 0;
+        let TOILETS = [];
+        let CURRENT_DISPLAY_RADIUS_M = RADAR_MAX_M;
+        let USER_DISPLAY_RADIUS_M = RADAR_MAX_M;
+        let USER_RADAR_ZOOMED = false;
+        let CURRENT_RING_STEP_M = null;
+        let __lastToiletFetchAt = 0;
+        let __lastToiletFetchLat = null;
+        let __lastToiletFetchLon = null;
+        let __lastToiletFetchRadiusM = null;
+        let __lastLat = null;
+        let __lastLon = null;
+        let __lastRenderedLat = null;
+        let __lastRenderedLon = null;
+        let __lastRenderedRadiusM = null;
+        let __toiletFetchRunning = false;
+
+        // 서버 주소(같은 도메인이면 빈 문자열로 둬도 됨)
+        const API_BASE = ""; // 예: "http://192.168.45.181:5000"
+
+        // =========================
+        // 유틸
+        // =========================
+        function fmtDistance(m) {
+            if (!isFinite(m)) return "-";
+            if (m < 1000) return `${m}m`;
+            return `${(m / 1000).toFixed(1)}km`;
+        }
+
+        function clampRadarRadius(radiusM) {
+            const n = Number(radiusM);
+            if (!Number.isFinite(n)) return RADAR_MAX_M;
+            return Math.max(RADAR_MIN_ZOOM_M, Math.min(RADAR_MAX_ZOOM_M, n));
+        }
+
+        function limitForRadius(radiusM) {
+            const r = clampRadarRadius(radiusM);
+            if (r <= 500) return 10;
+            if (r <= 1200) return 50;
+            if (r <= 2500) return 100;
+            if (r <= 5000) return 160;
+            return 220;
+        }
+
+        function visibleToiletsForRadius(items, radiusM = CURRENT_DISPLAY_RADIUS_M) {
+            const r = clampRadarRadius(radiusM);
+            return (Array.isArray(items) ? items : []).filter((t) => {
+                const d = Number(t.distance_m);
+                return Number.isFinite(d) ? d <= r : true;
+            });
+        }
+
+        function badgeClass(type) {
+            if (type === "user") return "badge-user";
+            if (type === "rail") return "badge-station";
+            // seoul/national/gg는 일단 public로 묶자(원하면 세분화)
+            return "badge-public";
+        }
+
+        function badgeText(type) {
+            if (type === "user") return t("typeUser");
+            if (type === "rail") return t("typeRail");
+            if (type === "gg") return t("typeGg");
+            if (type === "national") return t("typeNational");
+            if (type === "seoul") return t("typeSeoul");
+            return t("typePublic");
+        }
+
+        function openText(t) {
+            // 지금은 open_status가 unknown이 많으니 open_hours 중심으로 표시
+            const h = (t.open_hours || "").trim();
+            if (h) return h;
+            if (t.open_status === "open") return t("openAvailable");
+            if (t.open_status === "closed") return t("openUnavailable");
+            return t("noInfo");
+        }
+
+        // =========================
+        // API 호출
+        // =========================
+        async function fetchNearbyToilets(lat, lon, radiusM = 2500, limit = 10) {
+            const lang = window.getToiletLanguage?.() || "ko";
+            const url =
+                `${API_BASE}/api/toilets/near?lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}`
+                + `&radius_m=${encodeURIComponent(radiusM)}&limit=${encodeURIComponent(limit)}`
+                + `&lang=${encodeURIComponent(lang)}`;
+
+            console.log("[CCD_WEB] fetch:", url);
+
+            const res = await fetch(url);
+            const data = await res.json();
+
+            if (!data || data.ok !== true) {
+                throw new Error((data && data.error) ? data.error : "near api not ok");
+            }
+
+            return Array.isArray(data.items) ? data.items : [];
+        }
+
+
+
+        // =========================
+        // 렌더: 리스트
+        // =========================
+        function renderList(items) {
+            const wrap = document.getElementById("toiletList");
+            if (!wrap) return;
+
+            if (!items || items.length === 0) {
+                wrap.innerHTML = `<div class="placeholder">${t("noNearbyToilets")}</div>`;
+                return;
+            }
+
+            wrap.innerHTML = items.map(t => {
+                const badge = badgeText(t.type);
+                const bcls = badgeClass(t.type);
+                const dist = fmtDistance(t.distance_m);
+                const open = openText(t);
+
+                // openHours가 24시간이면 초록 느낌
+                let openCls = "open-unknown";
+                if ((t.open_hours || "").includes("24")) openCls = "open-yes";
+
+                return `
+        <div class="toilet-card" data-id="${t.id}">
+          <div class="toilet-card-header">
+            <span class="toilet-badge ${bcls}">${badge}</span>
+          </div>
+          <div class="toilet-name">${t.name}</div>
+          <div class="toilet-meta">
+            <span>${dist}</span>
+            <span class="${openCls}">${open}</span>
+          </div>
+        </div>
+      `;
+            }).join("");
+
+            // 클릭 이벤트(상세 모달)
+            wrap.querySelectorAll(".toilet-card").forEach(card => {
+                const id = card.getAttribute("data-id");
+
+                // 터치/마우스 모두 고려: 눌렀을 때 하이라이트
+                card.addEventListener("pointerdown", () => setActiveToilet(id));
+
+                // (선택) 데스크탑에서 올렸을 때도 반응
+                card.addEventListener("mouseenter", () => setActiveToilet(id));
+
+                card.addEventListener("click", () => {
+                    const t = items.find(x => x.id === id);
+                    if (t) {
+                        setActiveToilet(id);
+                        openToiletModal(t);
+                    }
+                });
+            });
+        }
+
+        // =========================
+        // 렌더: 레이더 마커 (실제 위치 기반)
+        // =========================
+        let ACTIVE_TOILET_ID = null;
+
+        function normalizeHeading(v) {
+            const n = Number(v);
+            if (!Number.isFinite(n) || n < 0) return MY_HEADING_DEG || 0;
+            return ((n % 360) + 360) % 360;
+        }
+
+        function applyHeadingUI() {
+            const heading = normalizeHeading(MY_HEADING_DEG);
+            const delta = ((heading - RADAR_DISPLAY_HEADING_DEG + 540) % 360) - 180;
+            RADAR_DISPLAY_HEADING_DEG += delta;
+            const rotate = `${-RADAR_DISPLAY_HEADING_DEG}deg`;
+
+            const compass = document.querySelector(".radar-compass");
+            if (compass) compass.style.setProperty("--radar-heading-rotation", rotate);
+        }
+
+        function rotateRadarPoint(dx, dy) {
+            const rad = -normalizeHeading(MY_HEADING_DEG) * Math.PI / 180;
+            const cos = Math.cos(rad);
+            const sin = Math.sin(rad);
+            return {
+                x: dx * cos - dy * sin,
+                y: dx * sin + dy * cos
+            };
+        }
+
+        function shouldFetchToilets(lat, lon) {
+            if (!TOILETS.length || __lastToiletFetchLat == null || __lastToiletFetchLon == null) return true;
+            const movedM = haversineM(__lastToiletFetchLat, __lastToiletFetchLon, lat, lon);
+            const elapsed = Date.now() - __lastToiletFetchAt;
+            const radiusChanged = __lastToiletFetchRadiusM == null
+                || Math.abs(clampRadarRadius(CURRENT_DISPLAY_RADIUS_M) - Number(__lastToiletFetchRadiusM)) >= 25;
+            return movedM >= 8 || elapsed >= 5000 || radiusChanged;
+        }
+
+        function setActiveToilet(id) {
+            ACTIVE_TOILET_ID = id;
+
+            // 카드 하이라이트
+            document.querySelectorAll(".toilet-card").forEach(el => {
+                el.classList.toggle("is-active", el.getAttribute("data-id") === id);
+            });
+
+            // 마커 하이라이트
+            document.querySelectorAll(".radar-marker").forEach(el => {
+                el.classList.toggle("is-active", el.getAttribute("data-id") === id);
+            });
+        }
+
+        function chooseRadarRingStep(maxMeters) {
+            const max = Math.max(1, Number(maxMeters) || RADAR_MAX_M);
+
+            if (CURRENT_RING_STEP_M) {
+                const count = Math.floor(max / CURRENT_RING_STEP_M);
+                if (count >= 3 && count <= 8) return CURRENT_RING_STEP_M;
+            }
+
+            let next = RADAR_RING_STEPS_M[RADAR_RING_STEPS_M.length - 1];
+            for (const step of RADAR_RING_STEPS_M) {
+                if (Math.floor(max / step) <= 8) {
+                    next = step;
+                    break;
+                }
+            }
+
+            const count = Math.floor(max / next);
+            if (count < 3) {
+                for (let i = RADAR_RING_STEPS_M.length - 1; i >= 0; i--) {
+                    const step = RADAR_RING_STEPS_M[i];
+                    if (Math.floor(max / step) >= 3) {
+                        next = step;
+                        break;
+                    }
+                }
+            }
+
+            CURRENT_RING_STEP_M = next;
+            return next;
+        }
+
+        function renderDistanceRings(center, radiusPx, maxMeters) {
+            center.querySelectorAll(".radar-distance-ring").forEach(el => el.remove());
+
+            const max = Math.max(1, Number(maxMeters) || RADAR_MAX_M);
+            const step = chooseRadarRingStep(max);
+
+            for (let meters = step; meters <= max + 0.001; meters += step) {
+                const ratio = meters / max;
+                const ring = document.createElement("div");
+                ring.className = "radar-distance-ring";
+                ring.style.setProperty("--ring-size", `${radiusPx * 2 * ratio}px`);
+
+                const label = document.createElement("span");
+                label.className = "ring-label";
+                label.textContent = fmtDistance(Math.round(meters));
+                ring.appendChild(label);
+
+                center.appendChild(ring);
+            }
+        }
+
+        function renderRadar(items, displayRadiusM) {
+            // 가장 가까운 화장실 id (첫 번째)
+            items = visibleToiletsForRadius(items, displayRadiusM);
+            const nearestId = items && items.length ? items[0].id : null;
+            NEAREST_TOILET_ID = nearestId;
+
+            const center = document.getElementById("radarCenter");
+            if (!center) return;
+
+            const visibleIds = new Set(items.map(t => String(t.id)));
+            const previousActiveId = ACTIVE_TOILET_ID;
+            center.querySelectorAll(".radar-distance-ring").forEach(el => el.remove());
+            center.querySelectorAll(".radar-marker").forEach(el => {
+                if (!visibleIds.has(el.getAttribute("data-id"))) el.remove();
+            });
+            const nextActiveId = visibleIds.has(String(previousActiveId)) ? previousActiveId : nearestId;
+
+            const rect = center.getBoundingClientRect();
+            const R_PX = Math.min(rect.width * 0.74, rect.height * 0.54); // 레이더 반지름(px)
+            const compassSizePx = R_PX * 2;
+            const compass = document.querySelector(".radar-compass");
+            const axis = document.querySelector(".radar-compass .radar-axis");
+            if (compass) compass.style.setProperty("--radar-compass-size", `${compassSizePx}px`);
+            if (axis) axis.style.setProperty("--axis-line-length", `${Math.max(0, compassSizePx)}px`);
+
+            // ✅ 여기서 “표시 반경”을 확정 (인자로 받으면 그걸 쓰고, 없으면 기본)
+            const MAX_M = Number(displayRadiusM) || RADAR_MAX_M;
+            renderDistanceRings(center, R_PX, MAX_M);
+
+            const lat0 = Number(MY_LOC.lat);
+            const lon0 = Number(MY_LOC.lon);
+            if (!isFinite(lat0) || !isFinite(lon0)) return;
+            __lastRenderedLat = lat0;
+            __lastRenderedLon = lon0;
+            __lastRenderedRadiusM = MAX_M;
+
+            items.forEach((t) => {
+                const lat = Number(t.lat);
+                const lon = Number(t.lon);
+                if (!isFinite(lat) || !isFinite(lon)) return;
+
+                const { x, y } = metersXYFromLatLon(lat0, lon0, lat, lon);
+                const dist = Math.hypot(x, y) || 1;
+
+                const clamped = Math.min(dist, MAX_M);
+                const scale = (clamped / MAX_M) * (R_PX / dist);
+
+                const rawDx = x * scale;
+                const rawDy = -y * scale;
+                const rotated = rotateRadarPoint(rawDx, rawDy);
+                const dx = rotated.x;
+                const dy = rotated.y;
+
+                let m = center.querySelector(`.radar-marker[data-id="${CSS.escape(String(t.id))}"]`);
+                const isNewMarker = !m;
+                if (!m) {
+                    m = document.createElement("div");
+                    m.className = "radar-marker";
+                    m.setAttribute("data-id", t.id);
+                }
+                m.dataset.type = (t.type === "user" ? "user" : (t.type === "rail" ? "station" : "public"));
+                m.style.left = `calc(50% + ${dx}px)`;
+                m.style.top = `calc(50% + ${dy}px)`;
+                m.__toiletData = t;
+
+                let mini = m.querySelector(".radar-mini");
+                if (!mini) {
+                    mini = document.createElement("div");
+                    mini.className = "radar-mini";
+                    m.appendChild(mini);
+                }
+
+                let title = mini.querySelector(".title");
+                if (!title) {
+                    title = document.createElement("div");
+                    title.className = "title";
+                    mini.appendChild(title);
+                }
+                title.textContent = (t.name && String(t.name).trim())
+                    ? (window.translateToiletName?.(t.name) || t.name)
+                    : window.t("unknownName");
+
+                let meta = mini.querySelector(".meta");
+                if (!meta) {
+                    meta = document.createElement("div");
+                    meta.className = "meta";
+                    mini.appendChild(meta);
+                }
+
+                let distEl = meta.querySelector(".dist");
+                if (!distEl) {
+                    distEl = document.createElement("span");
+                    distEl.className = "dist";
+                    meta.appendChild(distEl);
+                }
+                distEl.textContent = fmtDistance(t.distance_m);
+
+                let pill = meta.querySelector(".pill");
+                if (!pill) {
+                    pill = document.createElement("span");
+                    pill.className = "pill";
+                    meta.appendChild(pill);
+                }
+                const openStr = (t.open_hours ?? "") + "";
+                const is24 = openStr.includes("24") || openStr.includes("상시") || openStr.includes("연중무휴");
+                pill.textContent = is24 ? "24H" : window.t("operating");
+                pill.style.color = is24 ? "#6ee7b7" : "#93c5fd";
+
+                if (isNewMarker) {
+                    m.addEventListener("click", (e) => {
+                        e.stopPropagation();
+                        const data = m.__toiletData;
+                        if (!data) return;
+                        setActiveToilet(data.id);
+                        openToiletModal(data);
+
+                        const card = document.querySelector(`.toilet-card[data-id="${CSS.escape(String(data.id))}"]`);
+                        if (card) card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+                    });
+                }
+
+                m.classList.toggle("nearest", !!nearestId && String(t.id) === String(nearestId));
+                m.classList.toggle("is-active", !!nextActiveId && String(t.id) === String(nextActiveId));
+
+                if (isNewMarker) center.appendChild(m);
+            });
+
+            ACTIVE_TOILET_ID = nextActiveId || null;
+            applyHeadingUI();
+        }
+
+
+
+
+        // =========================
+        // 상세 모달(네가 만든 모달을 "데이터로 채우기")
+        // =========================
+        function openToiletModal(t) {
+            const modal = document.getElementById("toiletDetailModal");
+            if (!modal) return;
+            const tr = window.t;
+
+            // 제목/배지/본문을 동적으로 채우도록, 일단 간단히 innerHTML 교체
+            const badge = badgeText(t.type);
+            const bcls = badgeClass(t.type);
+            const dist = fmtDistance(t.distance_m);
+
+            const gender = (t.gender_sep === "separate") ? tr("genderSeparate") :
+                (t.gender_sep === "unisex") ? tr("genderUnisex") : tr("noInfo");
+
+            const indoor = (t.indoor_outdoor === "indoor") ? tr("indoor") :
+                (t.indoor_outdoor === "outdoor") ? tr("outdoor") : tr("noInfo");
+
+            const open = openText(t);
+
+            const memo = (t.memo && String(t.memo).trim()) ? t.memo : "—";
+
+            // ✅ addr는 "표시용 기본값(—)"을 여기서 넣지 말고 raw로 둬야 함
+            const addrRaw = (t.address && String(t.address).trim()) ? String(t.address).trim() : "";
+            const addrShown = addrRaw ? (addrRaw + "↗") : tr("checkingAddress");
+
+            const myUid = localStorage.getItem("member_uid") || "";
+            const isMine = t.created_by && t.created_by.member_uid === myUid;
+
+            const userSection = t.created_by ? `
+  <div class="detail-section">
+    <div class="detail-user-row">
+      <div class="detail-user-left">
+        ${tr("registeredBy", { name: t.created_by.name })}
+      </div>
+
+      ${isMine ? `
+      <div class="detail-user-actions">
+
+        <button class="user-action-btn delete" data-action="delete-toilet">${tr("delete")}</button>
+      </div>
+      ` : ``}
+    </div>
+  </div>
+` : ``;
+
+            const isUser = (t.type === "user");
+
+            const statusSection = isUser ? "" : `
+    <div class="detail-section">
+      <div class="detail-row">
+        <span>${tr("status")}</span>
+        <strong class="${(open.includes('24') ? 'open-yes' : 'open-unknown')}">${open}</strong>
+      </div>
+    </div>
+  `;
+
+            const extraSection = isUser ? "" : `
+    <div class="detail-section">
+      <div class="detail-row">
+        <span>${tr("genderType")}</span>
+        <strong>${gender}</strong>
+      </div>
+      <div class="detail-row">
+        <span>${tr("indoorOutdoor")}</span>
+        <strong>${indoor}</strong>
+      </div>
+    </div>
+  `;
+
+            modal.innerHTML = `
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title-row">
+          <span class="toilet-badge ${bcls}">${badge}</span>
+          <div class="modal-title">${window.translateToiletName?.(t.name) || t.name}</div>
+        </div>
+        <button class="btn-ghost" onclick="closeToiletModal()">✕</button>
+      </div>
+
+      <div class="modal-body">
+
+        ${statusSection}
+
+        <div class="detail-section">
+          <div class="detail-row">
+            <span>${tr("distance")}</span>
+            <strong>${dist}</strong>
+          </div>
+          <div class="detail-row">
+            <span>${tr("address")}</span>
+            <div class="addr-link" data-action="open-map">
+              <div id="detailAddrText" class="addr-text">${addrShown}</div>
+            </div>
+          </div>
+        </div>
+
+        ${extraSection}
+
+        <div class="detail-section">
+        <div class="detail-label">📝 ${tr("memo")}</div>
+        <div id="memoBox">
+            <div class="detail-memo">${memo}</div>
+        </div>
+        </div>
+
+
+
+        ${userSection}
+
+      </div>
+    </div>
+  `;
+
+            modal.classList.add("show");
+            modal.style.pointerEvents = "auto";
+
+            // ✅ 서울 데이터면 메모 테이블을 조회해서 UI 구성
+            if (t.type === "seoul") {
+                loadSeoulMemoUI(t.id); // t.id == toilet_uid
+            }
+
+            const delBtn = modal.querySelector('[data-action="delete-toilet"]');
+            if (delBtn) {
+                delBtn.onclick = () => {
+                    showDeleteConfirm({
+                        title: tr("deleteToiletTitle"),
+                        sub: tr("deleteToiletSub"),
+                        onConfirm: () => deleteUserToilet(t.id)
+                    });
+                };
+            }
+
+            const editBtn = modal.querySelector('[data-action="edit-toilet"]');
+            if (editBtn) {
+                editBtn.onclick = () => {
+                    // ✅ 디자인만 동일하게 띄우기 (값 프리필은 가능)
+                    openEditToiletModalUI({ name: t.name, memo: t.memo });
+                };
+            }
+
+            // ✅ user 등록 화장실은 주소가 없으니 역지오코딩으로 채우기
+            (async () => {
+                const isUser = (t.type === "user");
+                const hasAddr = !!(t.address && String(t.address).trim());
+                if (!isUser || hasAddr) return;
+
+                const el = document.getElementById("detailAddrText");
+                if (!el) return;
+
+                let a = await reverseGeocodeAddr(t.lat, t.lon);
+
+                // ✅ "대한민국" 제거 (reverseGeocodeAddr 안에서 이미 처리했다면 이 줄은 빼도 됨)
+                if (typeof stripKoreaPrefix === "function") {
+                    a = stripKoreaPrefix(a);
+                } else {
+                    a = String(a || "").replace(/^대한민국[\s,]+/g, "").trim();
+                }
+
+                if (a) {
+                    el.textContent = a + "↗";
+                    t.address = a; // 클릭/재사용 대비
+                } else {
+                    el.textContent = tr("noAddressInfo");
+                }
+            })();
+
+            const mapBtn = modal.querySelector('[data-action="open-map"]');
+            if (mapBtn) {
+                mapBtn.onclick = () => {
+                    console.log("[CCD] start navigation:", t.id, t.name, t.lat, t.lon);
+                    openNaverWalkApp(t);
+                };
+            }
+        }
+
+
+        function closeToiletModal() {
+            const modal = document.getElementById("toiletDetailModal");
+            if (!modal) return;
+
+            modal.classList.remove("show");
+
+            // ✅ 핵심: 인라인으로 막아둔 pointerEvents를 제거(리셋)해서 다음 오픈 때 클릭 가능하게
+            modal.style.pointerEvents = "";
+
+            // ✅ 닫으면 “가장 가까운 것”만 미니카드 유지
+            // (모달 닫힘 렌더가 먼저 끝나도록 한 박자 뒤에)
+            setTimeout(() => {
+
+                // ✅ 백버튼으로 닫힌 경우 → 미니카드 절대 복구 안 함
+                if (window.__CLOSE_TOILET_MODAL_BY_BACK) {
+                    window.__CLOSE_TOILET_MODAL_BY_BACK = false;
+                    setActiveToilet(null);
+                    return;
+                }
+
+                // 기존 동작 유지 (X 버튼 / 바깥 클릭)
+                if (NEAREST_TOILET_ID) setActiveToilet(NEAREST_TOILET_ID);
+                else setActiveToilet(null);
+
+            }, 0);
+        }
+
+
+
+        // 모달 배경 클릭 닫기
+        document.addEventListener("click", (e) => {
+            const m = document.getElementById("toiletDetailModal");
+            if (!m) return;
+            if (m.classList.contains("show") && e.target === m) closeToiletModal();
+        });
+
+        // =========================
+        // 네이티브에서 위치 주입받는 함수
+        // MainActivity에서 window.setLocationFromNative(lat, lon) 호출하면 됨
+        // =========================
+        window.setLocationFromNative = async function (lat, lon, heading = -1, accuracy = -1, speed = -1, forceRefresh = false) {
+            console.log("[CCD_WEB] setLocationFromNative", lat, lon, heading, accuracy, speed);
+
+            if (window.isServiceLoggedIn && !window.isServiceLoggedIn()) {
+                return;
+            }
+
+            MY_LOC.lat = Number(lat);
+            MY_LOC.lon = Number(lon);
+            MY_HEADING_DEG = normalizeHeading(heading);
+
+            __lastLat = MY_LOC.lat;
+            __lastLon = MY_LOC.lon;
+            window.__lastLat = __lastLat;
+            window.__lastLon = __lastLon;
+            window.MY_HEADING_DEG = MY_HEADING_DEG;
+            applyHeadingUI();
+            updateAddressFromLocation(MY_LOC.lat, MY_LOC.lon);
+
+            // ✅ 주소는 별도 로직으로 “병렬 호출” (화장실 로직에 영향 X)
+            const renderMovedM = (__lastRenderedLat == null || __lastRenderedLon == null)
+                ? Infinity
+                : haversineM(__lastRenderedLat, __lastRenderedLon, MY_LOC.lat, MY_LOC.lon);
+            const renderRadiusChanged = __lastRenderedRadiusM == null
+                || Math.abs(clampRadarRadius(CURRENT_DISPLAY_RADIUS_M) - Number(__lastRenderedRadiusM)) >= 1;
+            const headingOnlyUpdate = !forceRefresh && TOILETS.length && renderMovedM < 1 && !renderRadiusChanged;
+            if (headingOnlyUpdate) {
+                return;
+            }
+
+            if ((!forceRefresh && !shouldFetchToilets(MY_LOC.lat, MY_LOC.lon)) || __toiletFetchRunning) {
+                const visible = visibleToiletsForRadius(TOILETS, CURRENT_DISPLAY_RADIUS_M);
+                if (TOILETS.length) renderRadar(visible, CURRENT_DISPLAY_RADIUS_M);
+                return;
+            }
+
+            try {
+                __toiletFetchRunning = true;
+                const { items, displayRadiusM } = await fetchNearbyToiletsAdaptive(MY_LOC.lat, MY_LOC.lon);
+
+                CURRENT_DISPLAY_RADIUS_M = displayRadiusM;
+                __lastToiletFetchAt = Date.now();
+                __lastToiletFetchLat = MY_LOC.lat;
+                __lastToiletFetchLon = MY_LOC.lon;
+                __lastToiletFetchRadiusM = displayRadiusM;
+
+                const visible = visibleToiletsForRadius(items, displayRadiusM);
+                renderRadar(visible, displayRadiusM);
+                renderList(visible);
+
+                TOILETS = items;
+            } catch (err) {
+                console.error("fetchNearbyToilets error:", err);
+                renderList([]);
+            } finally {
+                __toiletFetchRunning = false;
+            }
+        };
+
+
+
+
+        window.VIEW_MODE = "radar";
+
+        function applyViewMode() {
+            const mainCard = document.getElementById("mainCard");
+            const btn = document.getElementById("viewToggle");
+            if (!mainCard) return;
+
+            if (VIEW_MODE === "radar") {
+                mainCard.classList.remove("view-list");
+                if (btn) btn.textContent = t("list");
+            } else {
+                mainCard.classList.add("view-list");
+                if (btn) btn.textContent = t("radar");
+            }
+        }
+        window.refreshViewToggleText = applyViewMode;
+        window.refreshLocalizedToiletUi = function () {
+            const visible = visibleToiletsForRadius(TOILETS, CURRENT_DISPLAY_RADIUS_M);
+            if (TOILETS.length) renderRadar(visible, CURRENT_DISPLAY_RADIUS_M);
+            renderList(visible);
+        };
+        window.visibleToiletsForRadius = visibleToiletsForRadius;
+        window.renderRadar = renderRadar;
+        window.renderList = renderList;
+
+
+        document.getElementById("viewToggle")?.addEventListener("click", () => {
+            VIEW_MODE = (VIEW_MODE === "radar") ? "list" : "radar";
+            applyViewMode();
+        });
+
+        // 처음 진입 시 기본 레이더
+        applyViewMode();
+
+
+        let __pinchStartDistance = 0;
+        let __pinchStartRadiusM = 0;
+        let __radarRadiusRefreshTimer = null;
+
+        function touchDistance(touches) {
+            if (!touches || touches.length < 2) return 0;
+            const a = touches[0];
+            const b = touches[1];
+            return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+        }
+
+        function scheduleRadarRadiusRefresh(delay = 220) {
+            clearTimeout(__radarRadiusRefreshTimer);
+            __radarRadiusRefreshTimer = setTimeout(() => {
+                if (__lastLat != null && __lastLon != null) {
+                    window.setLocationFromNative(__lastLat, __lastLon, MY_HEADING_DEG, -1, -1, true);
+                }
+            }, delay);
+        }
+
+        function applyRadarRadius(nextRadiusM, { refresh = false } = {}) {
+            const next = clampRadarRadius(nextRadiusM);
+            USER_RADAR_ZOOMED = true;
+            USER_DISPLAY_RADIUS_M = next;
+            CURRENT_DISPLAY_RADIUS_M = next;
+
+            const visible = visibleToiletsForRadius(TOILETS, CURRENT_DISPLAY_RADIUS_M);
+            if (MY_LOC.lat != null && MY_LOC.lon != null) {
+                renderRadar(visible, CURRENT_DISPLAY_RADIUS_M);
+            }
+
+            if (refresh) scheduleRadarRadiusRefresh();
+        }
+
+        function setupRadarZoomGesture() {
+            const stage = document.querySelector(".radar-stage");
+            if (!stage) return;
+
+            stage.addEventListener("touchstart", (e) => {
+                if (e.touches.length !== 2) return;
+                __pinchStartDistance = touchDistance(e.touches);
+                __pinchStartRadiusM = CURRENT_DISPLAY_RADIUS_M;
+            }, { passive: false });
+
+            stage.addEventListener("touchmove", (e) => {
+                if (e.touches.length !== 2 || !__pinchStartDistance) return;
+                e.preventDefault();
+
+                const distance = touchDistance(e.touches);
+                if (!distance) return;
+
+                const ratio = distance / __pinchStartDistance;
+                applyRadarRadius(__pinchStartRadiusM / ratio);
+            }, { passive: false });
+
+            stage.addEventListener("touchend", () => {
+                if (!__pinchStartDistance) return;
+                __pinchStartDistance = 0;
+                __pinchStartRadiusM = 0;
+                scheduleRadarRadiusRefresh(80);
+            }, { passive: true });
+
+            stage.addEventListener("wheel", (e) => {
+                e.preventDefault();
+                const factor = Math.exp(e.deltaY * 0.001);
+                applyRadarRadius(CURRENT_DISPLAY_RADIUS_M * factor, { refresh: true });
+            }, { passive: false });
+        }
+
+        setupRadarZoomGesture();
+
+        async function fetchNearbyToiletsAdaptive(lat, lon) {
+            if (!USER_RADAR_ZOOMED) {
+                const limit = 10;
+                let searchRadiusM = 800;
+                let items = [];
+
+                for (let i = 0; i < 6; i++) {
+                    items = await fetchNearbyToilets(lat, lon, searchRadiusM, limit);
+                    if (items.length >= limit) break;
+
+                    searchRadiusM = Math.round(searchRadiusM * 1.7);
+                    if (searchRadiusM > RADAR_MAX_ZOOM_M) break;
+                }
+
+                const displayRadiusM = computeDisplayRadiusM(items);
+                USER_DISPLAY_RADIUS_M = displayRadiusM;
+                CURRENT_RING_STEP_M = null;
+
+                console.log("[CCD] searchRadiusM=", searchRadiusM, "displayRadiusM=", displayRadiusM, "limit=", limit);
+                return { items, displayRadiusM };
+            }
+
+            const displayRadiusM = clampRadarRadius(USER_DISPLAY_RADIUS_M);
+            const searchRadiusM = displayRadiusM;
+            const limit = limitForRadius(displayRadiusM);
+            const items = await fetchNearbyToilets(lat, lon, searchRadiusM, limit);
+
+            console.log("[CCD] searchRadiusM=", searchRadiusM, "displayRadiusM=", displayRadiusM, "limit=", limit);
+
+            return { items, displayRadiusM };
+        }
+
+        function computeDisplayRadiusM(items) {
+            if (!items || items.length === 0) return 800;
+
+            const dists = items
+                .map(it => Number(it.distance_m))
+                .filter(d => Number.isFinite(d))
+                .sort((a, b) => a - b);
+
+            const maxD = dists[dists.length - 1] || 1;
+            const p80 = dists[Math.floor(dists.length * 0.8)] || maxD;
+
+            // ✅ 과감하게: 화면 가장자리까지 더 꽉 차게(= displayR 더 작게)
+            const EDGE_RATIO = 0.92; // (기존 0.82) ← 여기만 올려도 체감 큼
+            let displayR = maxD / EDGE_RATIO;
+
+            // ✅ “한 개만 멀리” 케이스도 더 과감하게 잘라내기
+            if (maxD > p80 * 1.6) {              // (기존 2.0) 더 민감하게
+                displayR = (p80 / EDGE_RATIO) * 1.05; // (기존 1.15) 덜 완화(= 더 확대)
+            }
+
+            // ✅ 최소/최대도 과감하게 (너무 줌아웃 방지)
+            displayR = Math.max(80, Math.min(displayR, 2000)); // (기존 120~2500)
+
+            return displayR;
+        }
+
+        function enc(s) {
+            return encodeURIComponent(String(s || ""));
+        }
+
+
+        function openNaverWalkApp(t) {
+            const lat = Number(t.lat);
+            const lon = Number(t.lon);
+            const name = (t.name || "화장실").trim();
+
+            if (!window.AndroidBridge || typeof window.AndroidBridge.openNaverWalk !== "function") {
+                console.log("[CCD] AndroidBridge.openNaverWalk not available", t);
+                return;
+            }
+
+            if (!isFinite(lat) || !isFinite(lon)) {
+                console.log("[CCD] invalid lat/lon", lat, lon);
+                return;
+            }
+
+            console.log("[CCD] NAVER WALK APP:", lat, lon, name);
+            window.AndroidBridge.openNaverWalk(lat, lon, name);
+        }
+
+        // =========================
+        // ✅ Native Back Handler (Android -> Web)
+        // 규칙:
+        // 1) 상세모달 열려있으면 닫기
+        // 2) 회원가입 모달 열려있으면 닫기
+        // 3) 리스트 화면이면 레이더로
+        // 4) 그 외는 false (네이티브가 토스트/종료 처리)
+        // =========================
+        window.handleBackFromNative = function () {
+            try {
+
+                const addModal = document.getElementById("addToiletModal");
+                if (addModal && addModal.classList.contains("show")) {
+                    if (typeof window.closeAddToiletModal === "function") {
+                        window.closeAddToiletModal();
+                    } else {
+                        addModal.classList.remove("show");
+                    }
+                    return true;
+                }
+
+                const detailModal = document.getElementById("toiletDetailModal");
+                if (detailModal && detailModal.classList.contains("show")) {
+
+                    // ✅ 백버튼으로 닫힘 표시
+                    window.__CLOSE_TOILET_MODAL_BY_BACK = true;
+
+                    if (typeof window.closeToiletModal === "function") {
+                        window.closeToiletModal();
+                    } else {
+                        detailModal.classList.remove("show");
+                        detailModal.style.pointerEvents = "";
+                        if (typeof window.setActiveToilet === "function") {
+                            window.setActiveToilet(null);
+                        }
+                    }
+
+                    return true;
+                }
+
+                const mapModal = document.getElementById("mapModal");
+                if (mapModal && !mapModal.classList.contains("hidden")) {
+                    if (typeof window.closeMapModal === "function") {
+                        window.closeMapModal();
+                    } else {
+                        mapModal.classList.add("hidden");
+                    }
+                    return true;
+                }
+
+                if (typeof window.isSignupModalOpen === "function" && window.isSignupModalOpen()) {
+                    if (typeof window.closeSignupModal === "function") {
+                        window.closeSignupModal();   // aria-hidden, 버튼상태, 에러메시지까지 정리
+                    } else {
+                        // 혹시 대비용 (이론상 여기로 안 옴)
+                        const signupModal = document.getElementById("signupModal");
+                        if (signupModal) signupModal.classList.remove("show");
+                    }
+                    return true;
+                }
+
+                if (window.VIEW_MODE === "list") {
+                    window.VIEW_MODE = "radar";
+                    if (typeof window.applyViewMode === "function") {
+                        window.applyViewMode();
+                    }
+                    return true;
+                }
+
+                return false;
+
+            } catch (e) {
+                console.log("[CCD] handleBackFromNative error:", e);
+                return false;
+            }
+        };
+
+        const GOOGLE_GEOCODE_KEY = "{{ google_maps_api_key|default('', true) }}";
+
+        let __addrLastAt = 0;
+        let __addrLastLat = null;
+        let __addrLastLon = null;
+        let __addrRequestSeq = 0;
+        const __addrTextCache = new Map();
+
+        const ADDR_MIN_INTERVAL_MS = 60 * 1000; // 60초
+        const ADDR_MIN_MOVE_M = 30;             // 30m
+
+        function haversineM(lat1, lon1, lat2, lon2) {
+            const R = 6371000;
+            const toRad = (x) => (x * Math.PI) / 180;
+            const dLat = toRad(lat2 - lat1);
+            const dLon = toRad(lon2 - lon1);
+            const a =
+                Math.sin(dLat / 2) ** 2 +
+                Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+            return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        }
+
+        function setAddrText(msg) {
+            const el = document.getElementById("addrText");
+            if (el) el.textContent = msg;
+        }
+
+        function isAddressPendingText(text) {
+            const value = String(text || "").trim();
+            return value === "주소 확인 중…" || value === "Checking address…";
+        }
+
+        async function reverseGeocode(lat, lon) {
+            const geocodeLang = window.getToiletLanguage?.() === "en" ? "en" : "ko";
+            const jsGeocode = () => new Promise((resolve, reject) => {
+                const timeout = setTimeout(() => reject(new Error("google maps geocoder timeout")), 5000);
+                try {
+                    if (!window.google || !google.maps || !google.maps.Geocoder) {
+                        clearTimeout(timeout);
+                        reject(new Error("google maps geocoder not ready"));
+                        return;
+                    }
+                    const geocoder = new google.maps.Geocoder();
+                    geocoder.geocode({ location: { lat: Number(lat), lng: Number(lon) } }, (results, status) => {
+                        clearTimeout(timeout);
+                        if (status === "OK" && results && results.length) {
+                            resolve(results[0].formatted_address || "");
+                        } else {
+                            reject(new Error("geocoder failed: " + status));
+                        }
+                    });
+                } catch (err) {
+                    clearTimeout(timeout);
+                    reject(err);
+                }
+            });
+
+            const restGeocode = async () => {
+                const controller = new AbortController();
+                const timeout = setTimeout(() => controller.abort(), 5000);
+                try {
+                    const url =
+                        `https://maps.googleapis.com/maps/api/geocode/json` +
+                        `?latlng=${lat},${lon}&language=${geocodeLang}&region=kr&key=${GOOGLE_GEOCODE_KEY}`;
+
+                    const res = await fetch(url, { cache: "no-store", signal: controller.signal });
+                    const j = await res.json();
+
+                    if (j.status !== "OK" || !j.results?.length) {
+                        throw new Error("geocode failed: " + j.status);
+                    }
+                    return j.results[0].formatted_address;
+                } finally {
+                    clearTimeout(timeout);
+                }
+            };
+
+            if (geocodeLang === "en") {
+                try {
+                    return await restGeocode();
+                } catch (err) {
+                    console.log("[ADDR] REST geocode fallback to JS:", err);
+                    return await jsGeocode();
+                }
+            }
+
+            try {
+                return await jsGeocode();
+            } catch (err) {
+                console.log("[ADDR] JS geocode fallback to REST:", err);
+                return await restGeocode();
+            }
+        }
+
+        // ✅ "대한민국" 제거 + "개포동 다음 1개" 포함
+        function simplifyAddress(addr) {
+            if (!addr) return "";
+
+            // 1) "대한민국 " 제거
+            addr = addr.replace(/^대한민국\s*/g, "").trim();
+
+            const parts = addr.split(/\s+/).filter(Boolean);
+            if (parts.length <= 4) return parts.join(" ");
+
+            // 2) 동/읍/면/리 같은 행정동을 찾고, 그 다음 토큰 1개까지 포함
+            const idx = parts.findIndex(p => /[동읍면리]$/.test(p));
+            if (idx >= 0) {
+                const end = Math.min(parts.length, idx + 2); // 동 + 다음 1개
+                // 앞부분은 최소 2~3토큰은 포함되게 안전하게
+                const start = 0;
+                return parts.slice(start, Math.max(end, 4)).join(" ");
+            }
+
+            // fallback: 앞 5개
+            return parts.slice(0, 5).join(" ");
+        }
+
+        async function updateAddressFromLocation(lat, lon, force = false) {
+            const now = Date.now();
+            const lang = window.getToiletLanguage?.() || "ko";
+            const cacheKey = `${lang}:${Number(lat).toFixed(5)},${Number(lon).toFixed(5)}`;
+
+            // ✅ 너무 자주 호출 방지 + 너무 조금 이동이면 스킵
+            if (!force && __addrLastLat != null && (now - __addrLastAt) < ADDR_MIN_INTERVAL_MS) {
+                const d = haversineM(__addrLastLat, __addrLastLon, lat, lon);
+                if (d < ADDR_MIN_MOVE_M) return;
+            }
+
+            __addrLastAt = now;
+            __addrLastLat = lat;
+            __addrLastLon = lon;
+
+            if (__addrTextCache.has(cacheKey)) {
+                setAddrText(__addrTextCache.get(cacheKey));
+                if (!force) return;
+            } else if (!document.getElementById("addrText")?.textContent?.trim()) {
+                setAddrText(t("checkingAddress"));
+            }
+
+            const requestSeq = ++__addrRequestSeq;
+            try {
+                const addr = await reverseGeocode(lat, lon);
+                if (requestSeq !== __addrRequestSeq) return;
+                const shown = simplifyAddress(addr) || t("noAddressInfo");
+                __addrTextCache.set(cacheKey, shown);
+                setAddrText(shown);
+            } catch (e) {
+                console.log("[ADDR] geocode error", e);
+                if (requestSeq !== __addrRequestSeq) return;
+                const currentAddrText = document.getElementById("addrText")?.textContent || "";
+                if (!currentAddrText.trim() || isAddressPendingText(currentAddrText)) {
+                    setAddrText(t("addressLoadFailed"));
+                }
+            }
+        }
+        window.refreshAddressTextForLanguage = function () {
+            if (__lastLat != null && __lastLon != null) {
+                updateAddressFromLocation(__lastLat, __lastLon, true);
+            } else {
+                setAddrText(t("checkingAddress"));
+            }
+        };
+
+        document.getElementById("addrWrap")?.addEventListener("click", () => {
+            openMapModal();
+        });
+
+        // ✅ (상단 어딘가에 상수로) 상세모달처럼 닫힘 대기시간
+        const MAP_MODAL_ANIM_MS = 450;
+
+        let __gmap = null;
+        let __gmarker = null;
+        let __pickedLat = null;
+        let __pickedLon = null;
+
+        function openMapModal() {
+            const lat = (__lastLat ?? MY_LOC?.lat);
+            const lon = (__lastLon ?? MY_LOC?.lon);
+            if (lat == null || lon == null) {
+                alert("현재 위치를 아직 확인하지 못했어요");
+                return;
+            }
+
+            const modal = document.getElementById("mapModal");
+            if (!modal) return;
+
+            // ✅ hidden(display:none) 해제 → 다음 프레임에 show 붙여서 트랜지션 보장
+            modal.classList.remove("hidden");
+            modal.style.pointerEvents = "auto";
+
+            requestAnimationFrame(() => {
+                modal.classList.add("show");
+
+                // ✅ 지도 초기화/갱신
+                initOrUpdatePickMap(lat, lon);
+
+                // ✅ 모달 열리고 나면 리사이즈 한 번 더 (클릭/화면 깨짐 방지)
+                setTimeout(() => {
+                    if (__gmap && window.google?.maps?.event) {
+                        google.maps.event.trigger(__gmap, "resize");
+                        __gmap.setCenter({ lat: Number(lat), lng: Number(lon) });
+                    }
+                }, 60);
+            });
+        }
+
+        function closeMapModal() {
+            const modal = document.getElementById("mapModal");
+            if (!modal) return;
+
+            // 1) show 제거 → CSS 트랜지션으로 부드럽게 닫힘
+            modal.classList.remove("show");
+            modal.style.pointerEvents = "";
+
+            // 2) 트랜지션 끝난 뒤 hidden 처리
+            setTimeout(() => {
+                modal.classList.add("hidden");
+            }, MAP_MODAL_ANIM_MS);
+        }
+
+
+        function initOrUpdatePickMap(lat, lon) {
+            const center = { lat: Number(lat), lng: Number(lon) };
+            const el = document.getElementById("mapCanvas");
+            if (!el) return;
+
+            if (!__gmap) {
+                __gmap = new google.maps.Map(el, {
+                    center,
+                    zoom: 17,
+                    disableDefaultUI: true,
+                    zoomControl: true,
+                    clickableIcons: false,
+                });
+
+                // ✅ 기본은 “현재 위치 마커”로 시작
+                __gmarker = new google.maps.Marker({
+                    position: center,
+                    map: __gmap,
+                    title: t("selectedLocation"),
+                });
+
+                __pickedLat = center.lat;
+                __pickedLon = center.lng;
+
+                // ✅ 사용자가 지도를 탭하면 마커 이동
+                __gmap.addListener("click", (e) => {
+                    const p = e.latLng;
+                    if (!p) return;
+
+                    const nlat = p.lat();
+                    const nlng = p.lng();
+
+                    __pickedLat = nlat;
+                    __pickedLon = nlng;
+
+                    __gmarker.setPosition({ lat: nlat, lng: nlng });
+
+                    console.log("[MAP PICK]", __pickedLat, __pickedLon);
+                    // 여기서 하단 텍스트(예: "선택한 좌표")를 표시해도 좋음
+                });
+
+            } else {
+                __gmap.setCenter(center);
+                __gmap.setZoom(17);
+                if (__gmarker) __gmarker.setPosition(center);
+                __pickedLat = center.lat;
+                __pickedLon = center.lng;
+
+                // 모달 다시 열 때 리사이즈 이슈 방지
+                setTimeout(() => {
+                    google.maps.event.trigger(__gmap, "resize");
+                    __gmap.setCenter(center);
+                }, 50);
+            }
+        }
+
+        function confirmPickedLocation() {
+            if (__pickedLat == null || __pickedLon == null) {
+                alert(t("pickMapFirst"));
+                return;
+            }
+            console.log("[PICKED FINAL]", __pickedLat, __pickedLon);
+
+            // ✅ 지도 모달은 닫고
+            closeMapModal();
+
+            // ✅ 등록 팝업 오픈
+            openAddToiletModal();
+        }
+        const ADD_MODAL_ANIM_MS = 750;
+
+        function openAddToiletModal() {
+            const modal = document.getElementById("addToiletModal");
+            if (!modal) return;
+
+            // hidden(display:none) 해제
+            modal.classList.remove("hidden");
+            modal.style.pointerEvents = "auto";
+            modal.setAttribute("aria-hidden", "false");
+
+            // 다음 프레임에 show → 트랜지션 100% 먹게
+            requestAnimationFrame(() => {
+                modal.classList.add("show");
+            });
+        }
+
+        function closeAddToiletModal() {
+            const modal = document.getElementById("addToiletModal");
+            if (!modal) return;
+
+            // 1) show 제거 → 부드럽게 닫힘
+            modal.classList.remove("show");
+            modal.style.pointerEvents = "";
+            modal.setAttribute("aria-hidden", "true");
+
+            // 2) 애니메이션 끝나면 hidden 처리 + 기존 리셋 로직 실행
+            setTimeout(() => {
+                modal.classList.add("hidden");
+                hideAddToiletError();
+
+                // ✅ edit mode reset (너 파일에 이미 있는 그대로 유지)
+                __editMode = false;
+                __editToiletUid = null;
+                __editLat = null;
+                __editLon = null;
+
+                const saveBtn = document.getElementById("addToiletModal")?.querySelector(".btn-primary");
+                if (saveBtn) saveBtn.textContent = t("save");
+
+                const titleEl = document.getElementById("addToiletTitle");
+                if (titleEl) titleEl.textContent = t("addToiletTitle");
+            }, ADD_MODAL_ANIM_MS);
+        }
+
+        function showAddToiletError(msg) {
+            const el = document.getElementById("addToiletError");
+            if (!el) return;
+            el.textContent = msg;
+            el.style.display = "block";
+        }
+
+        function hideAddToiletError() {
+            const el = document.getElementById("addToiletError");
+            if (!el) return;
+            el.style.display = "none";
+            el.textContent = "";
+        }
+
+        async function savePickedToilet({ lat, lon, name, memo } = {}) {
+            if (lat == null || lon == null) {
+                alert(t("noCoordinate"));
+                return;
+            }
+
+            const member_uid = localStorage.getItem("member_uid");
+            const member_name = localStorage.getItem("member_name");
+            if (!member_uid || !member_name) {
+                alert(t("loginRequired"));
+                return;
+            }
+
+            console.log("[ADD TOILET]", { lat, lon, name, memo, member_uid, member_name });
+
+            const res = await fetch("/api/toilets/user/add", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    lat, lon,
+                    name, memo,
+                    member_uid: member_uid,
+                    member_name: member_name
+                })
+
+            });
+
+            const data = await res.json();
+            if (!data.ok) {
+                alert(t("saveFailed"));
+                return;
+            }
+
+            console.log("✅ 저장 완료:", data.toilet_uid);
+
+            // ✅ 저장 직후 레이더/목록 즉시 갱신
+            if (__lastLat != null && __lastLon != null) window.setLocationFromNative(__lastLat, __lastLon, MY_HEADING_DEG, -1, -1, true);
+
+
+            // ✅ 여기! mapModal 말고 addToiletModal 닫기
+            closeAddToiletModal();
+        }
+        function savePickedToiletFromModal() {
+            const nameEl = document.getElementById("addToiletName");
+            const memoEl = document.getElementById("addToiletMemo");
+
+            const name = (nameEl?.value || "").trim();
+            const memo = (memoEl?.value || "").trim();
+
+            if (!name) {
+                showAddToiletError(t("enterToiletName"));
+                return;
+            }
+            hideAddToiletError();
+
+            // ✅ 지도에서 확정된 좌표(__pickedLat/__pickedLon)를 같이 전달
+            savePickedToilet({
+                lat: __pickedLat,
+                lon: __pickedLon,
+                name,
+                memo
+            });
+            showToast(t("toiletSaved"));
+
+            // UX 흐름
+            closeAddToiletModal();
+            closeMapModal();
+
+        }
+
+        function showToast(message, duration = 1800) {
+            const toast = document.getElementById("toast");
+            if (!toast) return;
+
+            toast.textContent = message;
+            toast.classList.remove("hidden");
+
+            // reflow (애니메이션 안정)
+            toast.offsetHeight;
+
+            toast.classList.add("show");
+
+            setTimeout(() => {
+                toast.classList.remove("show");
+                setTimeout(() => {
+                    toast.classList.add("hidden");
+                }, 300);
+            }, duration);
+        }
+
+        // =========================
+        // Reverse Geocode (user toilet addr)
+        // =========================
+        const __addrCache = new Map(); // key: "lat,lon" (소수 6자리)
+
+        function stripKoreaPrefix(addr) {
+            // "대한민국 " 혹은 "대한민국," 제거 + 앞 공백/콤마 정리
+            return String(addr || "")
+                .replace(/^대한민국[\s,]+/g, "")
+                .replace(/\s+,/g, ",")
+                .trim();
+        }
+
+        async function reverseGeocodeAddr(lat, lon) {
+            if (!isFinite(Number(lat)) || !isFinite(Number(lon))) return "";
+
+            const key = `${window.getToiletLanguage?.() || "ko"}:${Number(lat).toFixed(6)},${Number(lon).toFixed(6)}`;
+            if (__addrCache.has(key)) return __addrCache.get(key);
+
+            return await new Promise((resolve) => {
+                try {
+                    if (!window.google || !google.maps || !google.maps.Geocoder) return resolve("");
+
+                    const geocoder = new google.maps.Geocoder();
+                    geocoder.geocode({ location: { lat: Number(lat), lng: Number(lon) } }, (results, status) => {
+                        if (status === "OK" && results && results.length) {
+                            // 보통 0번이 가장 자세한 주소
+                            const formatted = results[0].formatted_address || "";
+                            const cleaned = stripKoreaPrefix(formatted);
+                            __addrCache.set(key, cleaned);
+                            return resolve(cleaned);
+                        }
+                        resolve("");
+                    });
+                } catch (e) {
+                    resolve("");
+                }
+            });
+        }
+
+        async function deleteUserToilet(toilet_uid) {
+            const member_uid = localStorage.getItem("member_uid");
+            const member_name = localStorage.getItem("member_name");
+
+            if (!member_uid || !member_name) {
+                showToast?.(t("loginRequired"));
+                return;
+            }
+
+            const res = await fetch("/api/toilets/user/delete", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ toilet_uid, member_uid, member_name })
+            });
+
+            const data = await res.json().catch(() => ({}));
+
+            if (!res.ok || !data.ok) {
+                console.log("[DELETE FAIL]", res.status, data);
+                showToast?.(t("deleteFailed"));
+                return;
+            }
+
+            // ✅ 화면 갱신
+            if (typeof closeToiletModal === "function") closeToiletModal();
+            if (__lastLat != null && __lastLon != null) window.setLocationFromNative(__lastLat, __lastLon, MY_HEADING_DEG, -1, -1, true);
+
+
+            showToast(t("deleted"));
+        }
+        function showDeleteConfirm({ title = t("deleteToiletTitle"), sub = t("deleteToiletSub"), onConfirm } = {}) {
+            // 이미 떠있으면 제거
+            const old = document.querySelector(".confirm-overlay");
+            if (old) old.remove();
+
+            const overlay = document.createElement("div");
+            overlay.className = "confirm-overlay";
+            overlay.innerHTML = `
+    <div class="confirm-card" role="dialog" aria-modal="true">
+      <div class="confirm-title">${title}</div>
+      <div class="confirm-sub">${sub}</div>
+      <div class="confirm-actions">
+        <button class="confirm-btn" data-act="cancel">${t("cancel")}</button>
+        <button class="confirm-btn danger" data-act="ok">${t("delete")}</button>
+      </div>
+    </div>
+  `;
+
+            document.body.appendChild(overlay);
+
+            // 애니메이션 트리거
+            requestAnimationFrame(() => overlay.classList.add("show"));
+
+            const close = () => {
+                overlay.classList.remove("show");
+                setTimeout(() => overlay.remove(), 180);
+            };
+
+            // 바깥 클릭하면 닫기
+            overlay.addEventListener("click", (e) => {
+                if (e.target === overlay) close();
+            });
+
+            // 버튼
+            overlay.querySelector('[data-act="cancel"]').onclick = close;
+            overlay.querySelector('[data-act="ok"]').onclick = async () => {
+                try {
+                    close();
+                    if (typeof onConfirm === "function") await onConfirm();
+                } catch (e) {
+                    console.log("[CONFIRM ERROR]", e);
+                }
+            };
+
+            // ESC 닫기
+            const onKey = (e) => {
+                if (e.key === "Escape") {
+                    document.removeEventListener("keydown", onKey);
+                    close();
+                }
+            };
+            document.addEventListener("keydown", onKey);
+        }
+
+        function fmtKst(dtStr) {
+            if (!dtStr) return "";
+            // 서버가 "YYYY-MM-DD HH:MM:SS" 형태면 그대로 보여줘도 OK
+            return String(dtStr).replace("T", " ").slice(0, 19);
+        }
+
+        async function loadSeoulMemoUI(toilet_uid) {
+            const box = document.getElementById("memoBox");
+            if (!box) return;
+
+            // 로딩 상태
+            box.innerHTML = `<div class="detail-memo">${t("memoLoading")}</div>`;
+
+            const res = await fetch(`/api/toilets/ext/memo?toilet_uid=${encodeURIComponent(toilet_uid)}`);
+            const data = await res.json().catch(() => ({}));
+
+            if (!res.ok || !data.ok) {
+                box.innerHTML = `<div class="detail-memo">${t("memoLoadFailed")}</div>`;
+                return;
+            }
+
+            if (!data.exists) {
+                renderSeoulMemoEmpty(toilet_uid);
+            } else {
+                renderSeoulMemoView(toilet_uid, data.memo);
+            }
+        }
+
+        function renderSeoulMemoEmpty(toilet_uid) {
+            const box = document.getElementById("memoBox");
+            if (!box) return;
+
+            box.innerHTML = `
+    <div class="ext-memo-row">
+      <input id="seoulMemoInput" class="ext-memo-input"
+             placeholder="${t("memoInputPlaceholder")}" />
+      <button class="ext-memo-btn" id="seoulMemoSaveBtn">${t("save")}</button>
+    </div>
+  `;
+
+            document.getElementById("seoulMemoSaveBtn").onclick = async () => {
+                const v = (document.getElementById("seoulMemoInput").value || "").trim();
+                await saveSeoulMemo(toilet_uid, v);
+            };
+        }
+
+        function renderSeoulMemoView(toilet_uid, memoRow) {
+            const box = document.getElementById("memoBox");
+
+            if (!box) return;
+
+            const memo = (memoRow?.memo || "").trim();
+            const who = memoRow?.updated_by_name || "";
+            const when = fmtWhen(memoRow?.updated_at);
+
+            box.innerHTML = `
+    <div class="ext-memo-row">
+      <div class="detail-memo" style="flex:1">${memo || "—"}</div>
+      <button class="ext-memo-btn" id="seoulMemoEditBtn">${t("edit")}</button>
+    </div>
+    <div class="ext-memo-meta">${who ? `✍️ ${who}` : ""} ${when ? `· ${when}` : ""}</div>
+  `;
+
+            document.getElementById("seoulMemoEditBtn").onclick = () => {
+                // 수정 모드: input으로 전환
+                const box2 = document.getElementById("memoBox");
+                box2.innerHTML = `
+      <div class="ext-memo-row">
+        <input id="seoulMemoInput" class="ext-memo-input" value="${memo.replace(/"/g, "&quot;")}" />
+        <button class="ext-memo-btn" id="seoulMemoSaveBtn">${t("save")}</button>
+      </div>
+      <div class="ext-memo-meta">${t("saveAfterEdit")}</div>
+    `;
+                document.getElementById("seoulMemoSaveBtn").onclick = async () => {
+                    const v = (document.getElementById("seoulMemoInput").value || "").trim();
+                    await saveSeoulMemo(toilet_uid, v);
+                };
+            };
+        }
+
+        async function saveSeoulMemo(toilet_uid, memoText) {
+            if (!memoText) {
+                showToast(t("enterMemo"));
+                return;
+            }
+
+            const member_uid = localStorage.getItem("member_uid");
+            const member_name = localStorage.getItem("member_name");
+            if (!member_uid || !member_name) {
+                showToast(t("loginRequired"));
+                return;
+            }
+
+            const res = await fetch("/api/toilets/ext/memo/save", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    toilet_uid,
+                    memo: memoText,
+                    member_uid,
+                    member_name
+                })
+            });
+
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok || !data.ok) {
+                showToast(t("saveFailed"));
+                return;
+            }
+
+            showToast(t("saved"));
+            // 저장 후 다시 조회해서 “메모 + 수정 버튼” 상태로 전환
+            await loadSeoulMemoUI(toilet_uid);
+        }
+
+
+        function fmtWhen(v) {
+            if (!v) return "";
+            const s = String(v).replace("T", " ");
+            // YYYY-MM-DD 만 사용
+            return s.slice(0, 26);
+        }
+
+        function openEditToiletModalUI(prefill = {}) {
+            const m = document.getElementById("editToiletModal");
+            if (!m) return;
+
+            // 입력값 프리필(선택): 기존 값 채워주기 (id 연동 X)
+            const nameEl = document.getElementById("editToiletName");
+            const memoEl = document.getElementById("editToiletMemo");
+            if (nameEl) nameEl.value = (prefill.name || "");
+            if (memoEl) memoEl.value = (prefill.memo || "");
+
+            hideEditToiletError();
+
+            m.classList.remove("hidden");
+            m.classList.add("show");
+            m.style.pointerEvents = "auto";
+        }
+
+        function closeEditToiletModal() {
+            const m = document.getElementById("editToiletModal");
+            if (!m) return;
+            m.classList.add("hidden");
+            m.classList.remove("show");
+            m.style.pointerEvents = "none";
+        }
+
+        function showEditToiletError(msg) {
+            const el = document.getElementById("editToiletErr");
+            if (!el) return;
+            el.textContent = msg || "";
+            el.classList.remove("hidden");
+        }
+
+        function hideEditToiletError() {
+            const el = document.getElementById("editToiletErr");
+            if (!el) return;
+            el.textContent = "";
+            el.classList.add("hidden");
+        }
+
+        // ✅ 아직 저장 로직은 안 붙임(디자인/흐름만)
+        function submitEditToiletModal() {
+            const name = (document.getElementById("editToiletName")?.value || "").trim();
+            if (!name) {
+                showEditToiletError(t("enterToiletName"));
+                return;
+            }
+
+            // 여기서는 기능 구현 X — 일단 UX만 확인
+            closeEditToiletModal();
+            showToast?.(t("designCheckSaved"));
+        }
+
+
+    </script>
+
+</body>
+
+</html>

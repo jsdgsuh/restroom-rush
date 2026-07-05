@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>CSS 픽셀 측정</title>
+
+  <!-- Noto Sans KR -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg: #0f1115;
+      --panel: rgba(255,255,255,0.08);
+      --text: rgba(255,255,255,0.92);
+      --muted: rgba(255,255,255,0.70);
+      --radius: 18px;
+      --pad: clamp(14px, 3vw, 22px);
+      --maxw: 980px;
+    }
+    *{ box-sizing: border-box; }
+    html, body{ height: 100%; }
+    body{
+      margin: 0;
+      font-family: "Noto Sans KR", system-ui, -apple-system, Segoe UI, Roboto, "Apple SD Gothic Neo", sans-serif;
+      background: radial-gradient(1200px 700px at 30% 0%, rgba(96,165,250,0.18), transparent 55%),
+                  radial-gradient(900px 600px at 90% 10%, rgba(167,139,250,0.16), transparent 55%),
+                  var(--bg);
+      color: var(--text);
+    }
+
+    .wrap{
+      min-height: 100dvh;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right)
+               env(safe-area-inset-bottom) env(safe-area-inset-left);
+      display:flex;
+      justify-content:center;
+      align-items:center;
+    }
+    .card{
+      width: min(var(--maxw), calc(100% - 2*var(--pad)));
+      background: var(--panel);
+      border: 1px solid rgba(255,255,255,0.10);
+      border-radius: var(--radius);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+      padding: var(--pad);
+    }
+
+    .title{
+      font-weight: 900;
+      font-size: clamp(18px, 3.4vw, 28px);
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+    .hint{
+      color: var(--muted);
+      font-weight: 700;
+      font-size: clamp(12px, 2.2vw, 14px);
+      margin-bottom: 16px;
+      line-height: 1.45;
+    }
+
+    .grid{
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .box{
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 14px;
+      padding: 14px;
+      background: rgba(0,0,0,0.12);
+    }
+
+    .k{
+      color: var(--muted);
+      font-weight: 800;
+      font-size: clamp(12px, 2.2vw, 14px);
+      margin-bottom: 6px;
+    }
+    .v{
+      font-weight: 900;
+      font-size: clamp(26px, 6vw, 44px);
+      letter-spacing: -0.02em;
+      line-height: 1.05;
+      word-break: break-word;
+    }
+    .small{
+      color: var(--muted);
+      font-weight: 700;
+      margin-top: 8px;
+      font-size: clamp(12px, 2.1vw, 13px);
+    }
+
+    .btnrow{
+      margin-top: 14px;
+      display:flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    button{
+      appearance:none;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.08);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor:pointer;
+    }
+    button:active{ transform: translateY(1px); }
+
+    /* 넓은 화면에서 2열로 */
+    @media (min-width: 720px){
+      .grid{ grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="title">CSS 픽셀 측정</div>
+      <div class="hint">
+        폴드7에서 이 페이지를 열고 <b>닫힘</b> / <b>펼침</b> 각각의 값을 확인해.<br/>
+        아래 값을 그대로 Chrome DevTools 커스텀 디바이스에 넣으면 돼.
+      </div>
+
+      <div class="grid">
+        <div class="box">
+          <div class="k">window.innerWidth × innerHeight (CSS px)</div>
+          <div class="v" id="wh">-</div>
+          <div class="small" id="orient">-</div>
+        </div>
+
+        <div class="box">
+          <div class="k">devicePixelRatio (DPR)</div>
+          <div class="v" id="dpr">-</div>
+          <div class="small" id="ua">-</div>
+        </div>
+
+        <div class="box">
+          <div class="k">screen.width × screen.height</div>
+          <div class="v" id="screenwh">-</div>
+          <div class="small" id="availwh">-</div>
+        </div>
+
+        <div class="box">
+          <div class="k">visualViewport (있으면 더 정확)</div>
+          <div class="v" id="vv">-</div>
+          <div class="small" id="vvscale">-</div>
+        </div>
+      </div>
+
+      <div class="btnrow">
+        <button id="copyBtn">핵심값 복사 (innerW/H + DPR)</button>
+        <button id="copyAllBtn">전체값 복사</button>
+        <button onclick="location.reload()">새로고침</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function fmt(n){ return (n === undefined || n === null) ? "-" : String(n); }
+
+    function update(){
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const dpr = window.devicePixelRatio;
+
+      document.getElementById("wh").textContent = `${w} × ${h}`;
+      document.getElementById("dpr").textContent = fmt(dpr);
+
+      const o = (screen.orientation && screen.orientation.type) ? screen.orientation.type : "unknown";
+      document.getElementById("orient").textContent = `orientation: ${o}`;
+
+      document.getElementById("ua").textContent = `UA: ${navigator.userAgent}`;
+
+      document.getElementById("screenwh").textContent = `${fmt(screen.width)} × ${fmt(screen.height)}`;
+      document.getElementById("availwh").textContent =
+        `avail: ${fmt(screen.availWidth)} × ${fmt(screen.availHeight)}`;
+
+      const vv = window.visualViewport;
+      if (vv){
+        document.getElementById("vv").textContent = `${Math.round(vv.width)} × ${Math.round(vv.height)}`;
+        document.getElementById("vvscale").textContent = `scale: ${vv.scale}`;
+      }else{
+        document.getElementById("vv").textContent = "-";
+        document.getElementById("vvscale").textContent = "visualViewport: not supported";
+      }
+    }
+
+    function coreText(){
+      return `innerWidth=${window.innerWidth}, innerHeight=${window.innerHeight}, dpr=${window.devicePixelRatio}`;
+    }
+
+    function allText(){
+      const vv = window.visualViewport;
+      return [
+        coreText(),
+        `screen=${screen.width}x${screen.height}`,
+        `avail=${screen.availWidth}x${screen.availHeight}`,
+        vv ? `visualViewport=${Math.round(vv.width)}x${Math.round(vv.height)}, scale=${vv.scale}` : `visualViewport=not supported`,
+        `orientation=${(screen.orientation && screen.orientation.type) ? screen.orientation.type : "unknown"}`,
+        `userAgent=${navigator.userAgent}`
+      ].join("\n");
+    }
+
+    async function copyToClipboard(text){
+      try{
+        await navigator.clipboard.writeText(text);
+        alert("복사 완료!\n\n" + text);
+      }catch(e){
+        // 클립보드 API가 막힌 환경 대비: prompt fallback
+        window.prompt("복사해서 사용하세요:", text);
+      }
+    }
+
+    document.getElementById("copyBtn").addEventListener("click", () => copyToClipboard(coreText()));
+    document.getElementById("copyAllBtn").addEventListener("click", () => copyToClipboard(allText()));
+
+    // 초기 + 변경 감지
+    update();
+    window.addEventListener("resize", update);
+    window.addEventListener("orientationchange", update);
+    if (window.visualViewport){
+      window.visualViewport.addEventListener("resize", update);
+      window.visualViewport.addEventListener("scroll", update);
+    }
+    if (screen.orientation && screen.orientation.addEventListener){
+      screen.orientation.addEventListener("change", update);
+    }
+  </script>
+</body>
+</html>
